@@ -302,3 +302,6 @@ Programmes officiels de mathématiques du cycle 3 (6e), du cycle 4 (annexe 2 et 
 
 ## Accueil v2 (phase 1, v27)
 Quatre accès rapides, descriptions des espaces, bienvenue en base vide, séquences et cahiers récents, champ facultatif `maj` (dernière modification, sans migration). Détails : `docs/REFONTE-UX.md` §9.
+
+## Aucune séquence créée d'office (phase 1bis, v28)
+Une installation neuve est vide : l'éditeur propose de créer ou d'importer une séquence. Voir `docs/REFONTE-UX.md` §10.

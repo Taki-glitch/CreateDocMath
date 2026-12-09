@@ -45,3 +45,5 @@ Règles : **ne rien casser, préserver les données, un lot = une pull request t
 3. **Phase 5** : création d'un projet Supabase et fourniture de l'URL publique et de la clé publique (jamais la clé de service).
 
 - [x] Phase 1 : accueil v2 et champ `maj` (v27). Prochaine : 1bis (fin de la séquence cachée), puis mode simple/avancé.
+
+- [x] Phase 1bis : fin de la séquence cachée (v28). Prochaine : mode simple/avancé (phase 2).

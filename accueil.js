@@ -9,7 +9,7 @@ const $h=id=>document.getElementById(id);
 let el=null,open=false,mo=null,opener=null;
 
 /* ---- lecture des données existantes ---- */
-const untouched=()=>db.seqs.length===1&&db.seances.length<=1&&(db.seqs[0].nom||'')==='Nouvelle séquence'&&!(db.seqs[0].bo||'').trim()&&db.seances.every(s=>!(s.objectifs||'').trim()&&(s.nom||'')==='Nouvelle séance');
+const untouched=()=>db.seqs.length===0||db.seqs.length===1&&db.seances.length<=1&&(db.seqs[0].nom||'')==='Nouvelle séquence'&&!(db.seqs[0].bo||'').trim()&&db.seances.every(s=>!(s.objectifs||'').trim()&&(s.nom||'')==='Nouvelle séance');
 function seqInfo(q){const ss=db.seances.filter(x=>x.seq===q.id).sort((a,b)=>a.numero-b.numero),done=ss.filter(s=>s.statut==='prete'||s.statut==='faite').length;
  return{q,ss,done,cur:ss.some(s=>s.id===db.cur)}}
 /* « récents » : classés par date de dernière modification (champ facultatif `maj`, absent des anciennes données).
@@ -26,10 +26,10 @@ function view(v){hide();bv=v;preview();if(smallScr())mvGo('prev')}
 const ACT={
  prep:()=>toEditor(),
  newq:()=>{hide();addSeq();show();if(smallScr())mvGo('form')},
- news:()=>{hide();const s=S();addSeance(s?s.seq:db.seqs[0].id);show();if(smallScr())mvGo('form')},
+ news:()=>{hide();const s=S();if(s||db.seqs.length)addSeance(s?s.seq:db.seqs[0].id);else addSeq();show();if(smallScr())mvGo('form')},
  imp:()=>{hide();$('impf').click()},
  aiimp:()=>{hide();$('aif').click()},
- last:()=>{const L=recents(),s=S();resume(L.length&&L[0].maj?L[0].q.id:(s?s.seq:db.seqs[0].id))},
+ last:()=>{const L=recents(),s=S();if(!db.seqs.length)return;resume(L.length&&L[0].maj?L[0].q.id:(s?s.seq:db.seqs[0].id))},
  cahier:()=>{hide();CAH.open()},
  search:()=>{hide();cmdk()},
  bank:()=>{hide();bankOpen()},

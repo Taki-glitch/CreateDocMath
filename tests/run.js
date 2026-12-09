@@ -18,7 +18,9 @@ const legacyDb=()=>({seqs:[{id:'q1',nom:'Thalès',niveau:'3e',classe:'3A',boRef:
 async function ctx(opts){const o=Object.assign({acceptDownloads:true},opts||{}),home=o.home;delete o.home;const c=await browser.newContext(o);if(!home)await c.addInitScript(()=>{try{sessionStorage.setItem('cdm_home','0')}catch(e){}});const errs=[];c.on('page',p=>{p.on('pageerror',e=>errs.push(e.message))});c.errs=errs;return c}
 async function seed(page,db,raw){await page.goto(BASE+'/manifest.json');await page.evaluate(r=>localStorage.setItem('cdm3',r),raw!==undefined?raw:JSON.stringify(db))}
 async function open(page,hash){await page.goto(BASE+'/index.html'+(hash||''));await page.waitForFunction(()=>document.getElementById('boot').hidden&&(typeof db!=='undefined'))}
-async function booted(page,hash){await open(page,hash);await page.waitForFunction(()=>db.seances.length>0)}
+/* Depuis la phase 1bis, une installation neuve est VIDE (aucune séquence créée d'office). Les tests qui partent d'une séance
+   en créent une comme le fait l'utilisateur (même fonction que le bouton « Créer une séquence »). */
+async function booted(page,hash){await open(page,hash);await page.waitForFunction(()=>db.seances.length>0||document.getElementById('noseq')&&!document.getElementById('noseq').hidden);await page.evaluate(()=>{if(!db.seqs.length){addSeq();show();return stFlush()}})}
 const saved=p=>p.evaluate(()=>{clearTimeout(t2);save();return stFlush().then(()=>{if(sv.err||sv.stale)throw new Error('échec enregistrement : '+(sv.err&&sv.err.message))})});
 const idbDump=p=>p.evaluate(()=>new Promise(res=>{const r=indexedDB.open('cdm3db');r.onsuccess=async()=>{const d=r.result,o={};const get=(s)=>new Promise(k=>{const q=d.transaction(s).objectStore(s);const a=q.getAllKeys(),b=q.getAll();b.onsuccess=()=>k([a.result,b.result])});
  for(const s of ['seqs','seances','kv','blobs','backups']){const[k,v]=await get(s);o[s]={keys:k,n:k.length,vals:s==='kv'||s==='backups'?v.map(x=>typeof x==='string'&&x.length>300?'…':(x&&x.raw?{kind:x.kind,counts:x.counts}:x&&x.kind?{kind:x.kind,counts:x.counts}:x)):null}}d.close();res(o)}}));
@@ -58,7 +60,7 @@ T('migration : JSON illisible → rien n’est perdu, choix proposés',async()=>
  let t=await modalText(p);assert.ok(/pas pu être ouvertes/.test(t)&&/JSON invalide/.test(t));assert.ok(!/ancien stockage \(sans migration\)/.test(t),'pas de mode legacy sur données illisibles');
  const [dl]=await Promise.all([p.waitForEvent('download'),clickBtn(p,'Télécharger mes anciennes')]);assert.strictEqual(fs.readFileSync(await dl.path(),'utf8'),bad);
  await p.locator('.mdb button',{hasText:'Fermer'}).click();await p.waitForSelector('.mdb');await clickBtn(p,'Réessayer');t=await modalText(p);assert.ok(/pas pu être ouvertes/.test(t));
- await clickBtn(p,'Démarrer avec des fiches vides');await p.waitForFunction(()=>!document.querySelector('.mdl')&&db.seances.length===1);
+ await clickBtn(p,'Démarrer avec des fiches vides');await p.waitForFunction(()=>!document.querySelector('.mdl')&&document.getElementById('noseq')&&!document.getElementById('noseq').hidden);assert.strictEqual(await p.evaluate(()=>db.seqs.length+db.seances.length),0,'démarrage vide : aucune séquence créée d’office');
  assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3')),bad,'cdm3 intact');const d=await idbDump(p);assert.ok(d.backups.vals.some(v=>v.kind==='illisible'));await c.close()});
 
 T('migration : échec d’écriture simulé → données intactes, puis réussite au nouvel essai',async()=>{const c=await ctx();
@@ -1396,6 +1398,32 @@ T('accueil phase 1 : date de modification facultative, reprise du travail réell
 T('accueil phase 1 : base vide = bienvenue, import de fichier existant, aucune séquence « modifiée »',async()=>{const c=await ctx({home:true}),p=await c.newPage();await p.goto(BASE+'/index.html');await booted(p);await p.waitForSelector('#home:not([hidden])');
  const tx=await p.locator('#home').innerText();for(const s of ['Bienvenue','Une séquence regroupe','dans ce navigateur','Importer un fichier existant','Importer une séquence IA','Créer un cahier élève'])assert.ok(tx.includes(s),s);
  assert.ok(!tx.includes('Reprendre mon travail')&&!tx.includes('Modifiée le')&&!tx.includes('Mes séquences récentes'));
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('aucune séquence créée d’office : installation vide, vue « Aucune séquence », toutes les commandes tolérées, création, suppression et annulation',async()=>{const c=await ctx(),p=await c.newPage();p.on('dialog',d=>d.accept());await open(p);
+ await p.waitForFunction(()=>document.getElementById('noseq')&&!document.getElementById('noseq').hidden);
+ assert.deepStrictEqual(await p.evaluate(()=>[db.seqs.length,db.seances.length,db.cur]),[0,0,null],'aucune donnée créée en cachette');
+ assert.ok(await p.locator('#noseq').isVisible()&&await p.locator('#form').isHidden()&&await p.locator('#pw').isHidden());
+ const tx=await p.locator('#noseq').innerText();for(const s of ['Aucune séquence pour le moment','Créer une séquence','Importer','Rien n’est créé'])assert.ok(tx.includes(s),s);
+ // chaque commande qui suppose une séance est ignorée proprement (aucune erreur, aucune donnée créée)
+ await p.evaluate(()=>{for(const a of ['md','shrink','seq','print','eleve','docx','all','up','dn','rm','rmimg','unshort','saveseqmodel','savemodel','renum','mup','mdn','exps','expq','dupq','dup','dels','delq','crop','copytxt','clone','chrono','fixdur','autosyn','kb','annee','texte','cov','comp','compcsv','vback','undo','hundo','hredo']){const b=document.createElement('button');b.dataset.a=a;document.body.append(b);b.click();b.remove()}});
+ for(const m of ['q','s','f']){await p.locator('#mbar [data-menu="'+m+'"]').click().catch(()=>{});await p.keyboard.press('Escape')}
+ assert.deepStrictEqual(await p.evaluate(()=>[db.seqs.length,db.seances.length]),[0,0]);
+ // persistance de l'état vide : rechargement
+ await p.evaluate(()=>stFlush());await p.reload();await open(p);await p.waitForFunction(()=>document.getElementById('noseq')&&!document.getElementById('noseq').hidden);
+ assert.strictEqual(await p.evaluate(()=>db.seqs.length),0,'toujours vide après rechargement');
+ // création explicite
+ await p.locator('#noseq [data-a="newq"]').click();await p.waitForFunction(()=>db.seqs.length===1&&db.seances.length===1);
+ assert.ok(await p.locator('#noseq').isHidden()&&await p.locator('#form').isVisible());
+ // suppression de la dernière séquence : retour à la vue vide, rien recréé, annulation possible
+ await p.evaluate(()=>document.querySelector('[data-a="delq"]')||0);await p.evaluate(()=>{const b=document.createElement('button');b.dataset.a='delq';document.body.append(b);b.click();b.remove()});
+ await p.waitForFunction(()=>db.seqs.length===0&&!document.getElementById('noseq').hidden);assert.strictEqual(await p.evaluate(()=>db.seances.length),0,'aucune séquence recréée après suppression');
+ await p.evaluate(()=>{const b=document.createElement('button');b.dataset.a='undo';document.body.append(b);b.click();b.remove()});
+ await p.waitForFunction(()=>db.seqs.length===1&&document.getElementById('noseq').hidden);
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('aucune séquence : accueil, import, ouverture directe de l’éditeur et modèle',async()=>{const c=await ctx({home:true}),p=await c.newPage();await open(p);await p.waitForSelector('#home:not([hidden])');
+ assert.ok((await p.locator('#home').innerText()).includes('Bienvenue'));assert.strictEqual(await p.evaluate(()=>db.seqs.length),0,'l’accueil ne crée rien');
+ await p.locator('#home [data-h="newq"]').click();assert.strictEqual(await p.evaluate(()=>db.seqs.length),1,'« Créer une séquence » crée une séquence');
+ const p2=await c.newPage();await p2.goto(BASE+'/index.html#editeur');await p2.waitForFunction(()=>document.getElementById('boot').hidden&&typeof db!=='undefined');
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune commande perdue',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
  assert.deepStrictEqual(await p.$$eval('#mbar [data-menu]',b=>b.map(x=>x.dataset.menu)),['q','s','f'],'trois menus au lieu de quatre');
