@@ -44,7 +44,8 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 |---|---|---|
 | 0 | fait | ce document |
 | 1 | **fait** | page d'accueil (`accueil.js`) : cinq espaces, accès rapides, reprise, indicateur de sauvegarde, paramètres, aide, recherche Ctrl+K, responsive |
-| 2 à 8 | à faire | navigation, mode débutant / avancé, tutoriel, assistant, liaisons, bibliothèque, publication |
+| 2 | **fait (barre)** | barre simplifiée : 3 menus au lieu de 4, onglets de vue, fil d'Ariane (voir ci-dessous). Charte graphique commune : PR séparée |
+| 3 à 8 | à faire | mode débutant / avancé, tutoriel, assistant, liaisons, bibliothèque, publication |
 
 ### Lot 1 : comportement
 
@@ -58,3 +59,12 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 1. Ordre de « Reprendre mon travail » : acceptable sans date de modification, ou ajouter un champ facultatif `maj` aux séquences (écrit à chaque modification, tolérant pour les anciennes fiches) ?
 2. Lot 2 : la navigation latérale remplace-t-elle la barre de menus, ou la barre reste-t-elle en mode avancé ?
 3. Corriger dès maintenant les deux tests déjà en échec (lot H : suppression de `.patch/` et du ZIP, ajout de `.github/workflows/tests.yml`) ?
+
+## 6. Lot 2 : barre simplifiée
+
+- **Onglets de vue** toujours visibles : Séance, Séquence, Cahier complet, Fiche élève (remplacent la moitié du menu « Affichage »).
+- **Fil d'Ariane** : « Séquence › Séance » dans la barre (masqué sous 1350 px).
+- **Trois menus** au lieu de quatre : « Séquence ▾ » et « Séance ▾ » (inchangés), et **« ⋯ Plus ▾ »** qui fusionne « Fichier » et « Affichage » en deux groupes (Mes outils ; Documents et sauvegardes) plus « Trame seule ».
+- Les doublons sont supprimés (Couverture du B.O. et Suivi des compétences : uniquement dans « Séquence »). **Aucune commande n'est retirée** : un test vérifie que les 40 commandes de l'ancienne barre existent toujours.
+- Word, PDF et le menu « Plus » passent en icônes sous 1500 px (nom accessible conservé). Le menu « Plus » est aligné à droite pour ne pas sortir de l'écran.
+- Tests adaptés (pas supprimés) : vues par onglets, « Trame seule » dans « Plus », 3 menus au lieu de 4.
