@@ -308,3 +308,6 @@ Une installation neuve est vide : l'éditeur propose de créer ou d'importer une
 
 ## Mode simple / avancé (phase 2, v29)
 Réglage « Mode d'utilisation » (menu Plus, Paramètres de l'accueil). Simple par défaut sur une base vide, avancé pour une base existante. Les sections avancées sont masquées, jamais supprimées. Voir `docs/REFONTE-UX.md` §11.
+
+## Assistant de démarrage (phase 3, v30)
+Bouton « Assistant : préparer mon premier chapitre pas à pas » sur l'accueil : six étapes courtes, facultatives, reprenables. Voir `docs/REFONTE-UX.md` §12.

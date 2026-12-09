@@ -1462,6 +1462,51 @@ T('mode simple / avancé : choix par défaut, sections masquées sans rien suppr
  assert.ok(await p.locator('#home').isVisible(),'l’accueil reste ouvert après le changement de mode');await p.evaluate(()=>setMode('simple'));await p.locator('#home [data-hub="res"]').first().click();await p.locator('.hub-i',{hasText:'Banque d’obstacles'}).click();
  await p.waitForFunction(()=>modeGet()==='avance');assert.ok(await p.locator('#dfd').isVisible());
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('assistant phase 3 : démarrage, six étapes, retour, passer, abandon, reprise, création réelle, données existantes intactes',async()=>{
+ const c=await ctx({home:true,mode:'defaut'}),p=await c.newPage();await open(p);await p.waitForSelector('#home:not([hidden])');
+ assert.ok((await p.locator('#home').innerText()).includes('Assistant : préparer mon premier chapitre'));
+ await p.locator('#home [data-h="wiz"]').click();await p.waitForSelector('#wiz:not([hidden]) .wz');
+ const step=()=>p.locator('#wiz header b').innerText();
+ assert.ok((await step()).includes('étape 1 sur 6')&&(await p.locator('#wiz').innerText()).includes('Une séquence correspond à un chapitre'));
+ assert.ok(await p.locator('#wiz [data-wa=next]').isDisabled(),'rien à continuer sans nom');assert.strictEqual(await p.evaluate(()=>db.seqs.length),0,'l’assistant ne crée rien tant que rien n’est saisi');
+ assert.ok(await p.evaluate(()=>document.getElementById('mbar').inert),'éditeur inerte sous l’assistant');
+ await p.fill('#wz-niveau','3e');await p.fill('#wz-classe','3A');assert.strictEqual(await p.evaluate(()=>db.seqs.length),0,'niveau et classe seuls : rien créé');
+ await p.fill('#wz-nom','Théorème de Pythagore');assert.deepStrictEqual(await p.evaluate(()=>[db.seqs.length,db.seqs[0].nom,db.seqs[0].niveau,db.seqs[0].classe]),[1,'Théorème de Pythagore','3e','3A']);
+ await p.locator('#wiz [data-wa=next]').click();assert.ok((await step()).includes('étape 2 sur 6'));
+ await p.fill('#wz-bo','Théorème de Pythagore et réciproque');await p.fill('#wz-capacites','Calculer une longueur');
+ assert.deepStrictEqual(await p.evaluate(()=>[db.seqs[0].bo,db.seqs[0].capacites]),['Théorème de Pythagore et réciproque','Calculer une longueur']);
+ await p.locator('#wiz [data-wa=back]').click();assert.strictEqual(await p.inputValue('#wz-nom'),'Théorème de Pythagore','retour : valeurs conservées');
+ await p.locator('#wiz [data-wa=next]').click();await p.locator('#wiz [data-wa=skip]').click();assert.ok((await step()).includes('étape 3 sur 6'));
+ assert.ok((await p.locator('#wz-b').innerText()).includes('actuellement 1'));
+ await p.locator('#wiz [data-wa=addseance]').click();assert.strictEqual(await p.evaluate(()=>db.seances.length),2);assert.ok((await p.locator('#wz-b').innerText()).includes('actuellement 2'));
+ await p.locator('#wiz [data-wa=next]').click();assert.ok((await step()).includes('étape 4 sur 6'));
+ await p.fill('#wz-s-nom','Découverte');await p.fill('#wz-s-objectifs','Découvrir la relation');await p.fill('#wz-s-prereq','Carrés et racines');
+ const o=await p.evaluate(()=>{const s=S();return[s.nom,s.objectifs,s.prereq,typeof s.maj]});assert.deepStrictEqual(o,['Découverte','Découvrir la relation','Carrés et racines','number'],'saisie écrite dans la séance, date de modification posée');
+ // abandon par Échap : retour à l'accueil, reprise à la même étape
+ await p.keyboard.press('Escape');await p.waitForSelector('#wiz',{state:'hidden'});await p.waitForSelector('#home:not([hidden])');
+ assert.ok((await p.locator('#home').innerText()).includes('Reprendre l’assistant (étape 4 sur 6)'));
+ await p.locator('#home [data-h="wiz"]').click();await p.waitForSelector('#wiz:not([hidden])');assert.ok((await step()).includes('étape 4 sur 6'));assert.strictEqual(await p.inputValue('#wz-s-objectifs'),'Découvrir la relation');
+ // clavier : le focus reste dans l'assistant
+ for(let i=0;i<14;i++)await p.keyboard.press('Tab');assert.ok(await p.evaluate(()=>document.getElementById('wiz').contains(document.activeElement)),'focus piégé dans la fenêtre');
+ await p.locator('#wiz [data-wa=next]').click();assert.ok((await step()).includes('étape 5 sur 6'));
+ await p.locator('#wiz [data-wa=preview]').click();await p.waitForSelector('#wiz',{state:'hidden'});assert.ok(await p.locator('#prev').isVisible());assert.ok(await p.evaluate(()=>!document.getElementById('mbar').inert),'éditeur utilisable après sortie');
+ await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-h="wiz"]').click();assert.ok((await step()).includes('étape 5 sur 6'),'reprise après sortie vers l’aperçu');
+ await p.locator('#wiz [data-wa=next]').click();assert.ok((await step()).includes('étape 6 sur 6')&&(await p.locator('#wz-b').innerText()).includes('Chapitre depuis une séquence'));
+ await p.locator('#wiz [data-wa=next]').click();await p.waitForSelector('#wiz',{state:'hidden'});
+ assert.ok(!(await p.evaluate(()=>WIZ.inProgress())),'terminé');assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('assistant phase 3 : données existantes intactes, téléphone sans débordement, recommencer',async()=>{
+ const c=await ctx({home:true,viewport:{width:390,height:800}}),p=await c.newPage();await seed(p,legacyDb());await open(p);await p.waitForSelector('#home:not([hidden])');
+ const before=await p.evaluate(()=>JSON.stringify({s:db.seqs,e:db.seances}));
+ await p.locator('#home [data-h="wiz"]').click();await p.waitForSelector('#wiz:not([hidden])');
+ assert.ok(await p.evaluate(()=>{const w=document.querySelector('#wiz .wz');return w.scrollWidth<=w.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1}),'aucun débordement horizontal sur téléphone');
+ assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#wiz button')].every(b=>b.hidden||b.getBoundingClientRect().height>=40)),'zones tactiles ≥ 40 px');
+ assert.strictEqual(await p.evaluate(()=>JSON.stringify({s:db.seqs,e:db.seances})),before,'ouvrir l’assistant ne modifie rien');
+ await p.fill('#wz-nom','Nouveau chapitre');const after=await p.evaluate(()=>({n:db.seqs.length,old:JSON.stringify(db.seqs.filter(q=>q.id==='q1'||q.id==='q2')),olds:JSON.stringify(db.seances.filter(s=>s.seq==='q1'||s.seq==='q2'))}));
+ assert.strictEqual(after.n,3);assert.ok(before.includes(after.old.slice(1,-1))&&before.includes(after.olds.slice(1,-1)),'séquences et séances existantes inchangées');
+ await p.locator('#wiz [data-wa=close]').click();await p.waitForSelector('#home:not([hidden])');
+ await p.locator('#home [data-h="wizrestart"]').click();assert.ok((await p.locator('#wiz header b').innerText()).includes('étape 1 sur 6'));assert.strictEqual(await p.inputValue('#wz-nom'),'','recommencer : nouvelle séquence, rien d’écrasé');
+ assert.strictEqual(await p.evaluate(()=>db.seqs.length),3,'recommencer ne supprime rien');
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
 T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune commande perdue',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
  assert.deepStrictEqual(await p.$$eval('#mbar [data-menu]',b=>b.map(x=>x.dataset.menu)),['q','s','f'],'trois menus au lieu de quatre');
  assert.ok(/Plus/.test(await p.getAttribute('#mbar [data-menu=f]','aria-label')));
