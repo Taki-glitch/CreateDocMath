@@ -196,10 +196,10 @@ T('menus : ouverture, clavier, actions, volet de gauche allégé, séquences rep
  await p.keyboard.press('Escape');assert.strictEqual(await f.getAttribute('aria-expanded'),'false');
  await f.focus();await p.keyboard.press('ArrowDown');assert.ok(await p.evaluate(()=>document.activeElement.closest('.mp')!==null),'focus dans le menu');await p.keyboard.press('ArrowRight');assert.strictEqual(await p.locator('#mbar [data-menu=q]').getAttribute('aria-expanded'),'true');await p.keyboard.press('Escape');
  assert.ok(await p.locator('#mbar .mp button.dng').count()>=2,'actions destructives distinguées');
- const n0=await p.evaluate(()=>db.seqs.length);await p.click('#mbar [data-menu=q]');await p.click('#mbar [data-a=newq]');assert.strictEqual(await p.evaluate(()=>db.seqs.length),n0+1);assert.strictEqual(await p.locator('#mbar .mp:not([hidden])').count(),0,'menu refermé après action');
- await p.click('#mbar [data-menu=v]');await p.click('#mbar [data-a=eleve]');assert.strictEqual(await p.evaluate(()=>bv),'eleve');await p.waitForSelector('#eopts:not([hidden])');assert.ok(await p.locator('#mbar .mp button.act').count()>=1);
- await p.click('#mbar [data-menu=v]');await p.click('#mbar [data-a=vback]');assert.strictEqual(await p.evaluate(()=>bv),'');
- await p.click('#mbar [data-menu=v]');await p.locator('#short').check();assert.strictEqual(await p.evaluate(()=>db.short),true);
+ const n0=await p.evaluate(()=>db.seqs.length);await p.click('#mbar [data-menu=q]');await p.click('#mbar [data-a=newq]');assert.strictEqual(await p.evaluate(()=>db.seqs.length),n0+1);await p.waitForFunction(()=>!document.querySelector('#mbar .mp:not([hidden])'),null,{timeout:3000}).catch(()=>{throw new Error('menu refermé après action')});
+ await p.click('#vtabs [data-a=eleve]');assert.strictEqual(await p.evaluate(()=>bv),'eleve');await p.waitForSelector('#eopts:not([hidden])');assert.strictEqual(await p.getAttribute('#vtabs [data-a=eleve]','aria-pressed'),'true','onglet de la vue active');assert.strictEqual(await p.locator('#vtabs [aria-pressed=true]').count(),1);
+ await p.click('#vtabs [data-a=vback]');assert.strictEqual(await p.evaluate(()=>bv),'');
+ await p.click('#mbar [data-menu=f]');await p.locator('#short').check();assert.strictEqual(await p.evaluate(()=>db.short),true);
  // accordéon : seule la séquence courante est dépliée
  const open=await p.evaluate(()=>[...document.querySelectorAll('#list [data-tg]')].map(x=>x.getAttribute('aria-expanded')));assert.ok(open.includes('true')&&open.includes('false'));
  const nA=await p.locator('#list a').count();await p.locator('#list [data-tg][aria-expanded=false]').first().click();assert.ok(await p.locator('#list a').count()>nA,'dépliage');
@@ -308,7 +308,7 @@ T('mobile / tablette : une zone à la fois, barre du bas, menus plein écran, au
  assert.ok(await p.locator('#bnav').isVisible());assert.strictEqual(await p.evaluate(()=>document.body.dataset.mv),'list');assert.ok(await p.locator('#side').isVisible()&&!(await p.locator('#formw').isVisible())&&!(await p.locator('#pw').isVisible()));
  await p.click('#list a >> nth=1');assert.strictEqual(await p.evaluate(()=>document.body.dataset.mv),'form');assert.ok(await p.locator('#formw').isVisible()&&!(await p.locator('#side').isVisible()));
  await p.click('#bnav [data-mv=prev]');assert.ok(await p.locator('#prev').isVisible());assert.strictEqual(await p.getAttribute('#bnav [data-mv=prev]','aria-current'),'page');
- await p.click('#mbar [data-menu=v]');const r=await p.$eval('#mbar .mp:not([hidden])',e=>{const b=e.getBoundingClientRect();return[b.left,b.right,innerWidth]});assert.ok(r[0]>=0&&r[1]<=r[2],'menu dans l’écran : '+r);await p.keyboard.press('Escape');
+ await p.click('#mbar [data-menu=f]');const r=await p.$eval('#mbar .mp:not([hidden])',e=>{const b=e.getBoundingClientRect();return[b.left,b.right,innerWidth]});assert.ok(r[0]>=0&&r[1]<=r[2],'menu dans l’écran : '+r);await p.keyboard.press('Escape');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'pas de défilement horizontal de la page');
  await p.click('#bnav [data-mv=list]');await p.click('#mbar [data-a=cmdk]');await p.waitForSelector('#ck');assert.ok(await p.evaluate(()=>{const b=document.querySelector('#ck .mdb').getBoundingClientRect();return b.right<=innerWidth+1}));await p.keyboard.press('Escape');
  const d=await ctx({viewport:{width:1360,height:800}}),q=await d.newPage();await booted(q);assert.ok(!(await q.locator('#bnav').isVisible()),'barre du bas masquée sur ordinateur');assert.ok(await q.locator('#side').isVisible()&&await q.locator('#formw').isVisible()&&await q.locator('#pw').isVisible());
@@ -316,7 +316,7 @@ T('mobile / tablette : une zone à la fois, barre du bas, menus plein écran, au
 
 T('accessibilité : rôles, noms accessibles, focus rendu après fermeture des fenêtres',async()=>{const c=await ctx(),p=await c.newPage();await booted(p);
  const bad=await p.evaluate(()=>[...document.querySelectorAll('button,[role=button]')].filter(b=>!(b.textContent.trim()||b.getAttribute('aria-label')||b.title)).length);assert.strictEqual(bad,0,'boutons sans nom');
- assert.strictEqual(await p.getAttribute('#mbar','role'),'toolbar');assert.ok(await p.locator('#mbar [aria-haspopup]').count()===4);assert.ok(await p.locator('.mp[role=menu]').count()===4);
+ assert.strictEqual(await p.getAttribute('#mbar','role'),'toolbar');assert.ok(await p.locator('#mbar [aria-haspopup]').count()===3);assert.ok(await p.locator('.mp[role=menu]').count()===3);
  await p.focus('#mbar [data-a=cmdk]');await p.keyboard.press('Enter');await p.waitForSelector('#ck [role=dialog]');await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.getElementById('ck'));assert.ok(await p.evaluate(()=>document.activeElement.dataset.a==='cmdk'),'focus rendu');
  p.evaluate(()=>storPanel()).catch(()=>{});await p.waitForSelector('.mdb[role=dialog][aria-modal=true]');await p.keyboard.press('Tab');await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('.mdl'));
  assert.ok(await p.locator('#st[role=status]').count()===1&&await p.locator('#toast[role=status]').count()===1);assert.deepStrictEqual(c.errs,[]);await c.close()});
@@ -431,12 +431,12 @@ T('accessibilité : tous les champs et boutons visibles ont un nom accessible (p
 T('iPhone (émulation tactile) : barre de menus sans conteneur à défilement, chaque entrée atteignable et cliquable au doigt',async()=>{const {devices}=require('playwright');const c=await ctx({...devices['iPhone 13']}),p=await c.newPage();await booted(p);await p.evaluate(SEED2);
  const o=await p.evaluate(()=>{const b=document.getElementById('mbar'),cs=getComputedStyle(b);return{ox:cs.overflowX,oy:cs.overflowY,h:b.getBoundingClientRect().height,w:innerWidth,sw:document.documentElement.scrollWidth}});
  assert.ok(o.ox==='visible'&&o.oy==='visible','la barre ne doit pas être un conteneur à défilement (iOS rogne les menus fixes) : '+o.ox);assert.ok(o.h<=110,'barre trop haute : '+o.h);assert.ok(o.sw<=o.w+1,'défilement horizontal de la page');
- for(const m of ['f','q','s','v']){await p.tap('#mbar [data-menu='+m+']');const r=await p.evaluate(()=>{const pn=document.querySelector('#mbar .mp:not([hidden])');if(!pn)return null;const b=pn.getBoundingClientRect(),its=[...pn.querySelectorAll('button')].filter(x=>x.offsetParent!==null);
+ for(const m of ['f','q','s']){await p.tap('#mbar [data-menu='+m+']');const r=await p.evaluate(()=>{const pn=document.querySelector('#mbar .mp:not([hidden])');if(!pn)return null;const b=pn.getBoundingClientRect(),its=[...pn.querySelectorAll('button')].filter(x=>x.offsetParent!==null);
    const bad=[];pn.scrollTop=0;its.forEach(x=>{x.scrollIntoView({block:'nearest'});const q=x.getBoundingClientRect();const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(!x.contains(e))bad.push(x.textContent.trim().slice(0,30)+' <- '+(e&&e.tagName+'.'+e.className))});
    return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,w:innerWidth,h:innerHeight,n:its.length,bad}});
   assert.ok(r,'menu '+m+' ouvert');assert.ok(r.left>=0&&r.right<=r.w&&r.top>=40&&r.bottom<=r.h,'menu '+m+' dans l’écran : '+JSON.stringify(r));assert.deepStrictEqual(r.bad,[],'entrées masquées ou non atteignables : menu '+m);await p.tap('#mbar [data-menu='+m+']')}
  const n0=await p.evaluate(()=>db.seqs.length);await p.tap('#mbar [data-menu=q]');await p.tap('#mbar [data-a=newq]');assert.strictEqual(await p.evaluate(()=>db.seqs.length),n0+1,'action déclenchée au toucher');await p.waitForFunction(()=>!document.querySelector('#mbar .mp:not([hidden])'),null,{timeout:2000});
- await p.tap('#mbar [data-menu=v]');await p.tap('#mbar [data-a=eleve]');assert.strictEqual(await p.evaluate(()=>bv),'eleve');
+ await p.tap('#mbar [data-menu=f]');await p.tap('#mbar .mp:not([hidden]) [data-a=eleve]');assert.strictEqual(await p.evaluate(()=>bv),'eleve');
  await p.tap('#bnav [data-mv=list]');await p.tap('#list [data-tg] >> nth=0');await p.tap('#list a >> nth=0');assert.strictEqual(await p.evaluate(()=>document.body.dataset.mv),'form');
  await p.tap('#mbar [data-a=cmdk]');await p.waitForSelector('#ck');await p.keyboard.type('thal');await p.tap('#ckr .ckit >> nth=0');await p.waitForFunction(()=>!document.getElementById('ck'));
  await p.tap('#mbar [data-a=chrono]');await p.waitForSelector('#cl:not([hidden])');await p.tap('#cl [data-c=close]');assert.ok(await p.$eval('#cl',e=>e.hidden));
@@ -610,7 +610,7 @@ const cahCur=p=>p.evaluate(()=>JSON.parse(JSON.stringify(CAH.cc())));
 const prepState=p=>p.evaluate(()=>JSON.stringify({q:db.seqs.map(x=>[x.id,x.nom]),s:db.seances.map(x=>[x.id,x.nom,x.seq,x.numero]),cur:db.cur}));
 const TYPES=['attendus','decouverte','trace','exercices','tache','eval'];
 const dnd=(p,s,d,f)=>p.evaluate(([s,d,f])=>{const A=document.querySelector(s),D=document.querySelector(d),dt=new DataTransfer(),q=D.getBoundingClientRect(),y=q.top+q.height*f,fire=(el,n)=>el.dispatchEvent(new DragEvent(n,{bubbles:true,cancelable:true,dataTransfer:dt,clientX:q.left+20,clientY:y}));fire(A,'dragstart');fire(D,'dragover');fire(D,'drop');fire(A,'dragend')},[s,d,f]);
-const cahMenuOpen=async p=>{await p.click('#mbar [data-menu=v]');await p.click('#mbar [data-a=cahier]');await p.waitForSelector('#cah:not([hidden]) #cahE')};
+const cahMenuOpen=async p=>{await p.click('#mbar [data-menu=f]');await p.click('#mbar [data-a=cahier]');await p.waitForSelector('#cah:not([hidden]) #cahE')};
 
 T('cahier : accès par le menu Affichage, état vide, aucun effet sur les préparations ni sur la base existante, fermeture',async()=>{const c=await ctx(),p=await c.newPage();await booted(p);await saved(p);
  const f0=await fp(p),pr0=await prepState(p),d0=await idbDump(p),n0=JSON.stringify([d0.seqs.keys,d0.seances.keys,d0.kv.keys]);
@@ -1355,6 +1355,21 @@ T('accueil lot 1 : séquence vierge = message d’accueil, ouverture directe pos
  await p.setViewportSize({width:390,height:800});assert.ok(await p.evaluate(()=>document.getElementById('home').scrollWidth<=document.getElementById('home').clientWidth+1),'pas de débordement horizontal');
  // ouverture directe de l'éditeur
  const p2=await c.newPage();await p2.goto(BASE+'/index.html#editeur');await p2.waitForFunction(()=>document.getElementById('boot').hidden&&typeof db!=='undefined');assert.ok(await p2.locator('#home').count()===0||await p2.locator('#home').isHidden());
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+
+T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune commande perdue',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
+ assert.deepStrictEqual(await p.$$eval('#mbar [data-menu]',b=>b.map(x=>x.dataset.menu)),['q','s','f'],'trois menus au lieu de quatre');
+ assert.ok(/Plus/.test(await p.getAttribute('#mbar [data-menu=f]','aria-label')));
+ // fil d'Ariane et onglets
+ await p.evaluate(()=>{db.cur='s1';show()});assert.ok(/Thalès › S1/.test(await p.evaluate(()=>document.getElementById('crumb').textContent)),'fil d’Ariane');
+ await p.click('#vtabs [data-a=seq]');assert.strictEqual(await p.evaluate(()=>bv),'seq');assert.strictEqual(await p.getAttribute('#vtabs [data-a=seq]','aria-pressed'),'true');
+ // aucun doublon dans la barre : chaque commande n'apparaît qu'une fois dans les menus
+ const dup=await p.evaluate(()=>{const m={};document.querySelectorAll('#mbar .mp [data-a]:not(.msm)').forEach(b=>{m[b.dataset.a]=(m[b.dataset.a]||0)+1});return Object.entries(m).filter(([k,v])=>v>1).map(x=>x[0])});assert.deepStrictEqual(dup,[],'commandes en double : '+dup);
+ // toute commande de l'ancienne barre reste accessible
+ const need=['newq','dupq','clone','saveseqmodel','renum','cov','comp','delq','news','dup','models','savemodel','mup','mdn','dels','vback','seq','all','eleve','cahier','texte','annee','cal','imp','aiimp','exp','exps','expq','bank','stor','fspick','docx','print','hundo','hredo','dark','help','cmdk','chrono'];
+ const miss=await p.evaluate(n=>n.filter(k=>!document.querySelector('#mbar [data-a="'+k+'"]')),need);assert.deepStrictEqual(miss,[],'commandes disparues : '+miss);
+ // l'accueil reste joignable et le menu Plus se ferme après une action
+ await p.click('#mbar [data-menu=f]');await p.click('#mbar .mp:not([hidden]) [data-a=texte]');assert.strictEqual(await p.evaluate(()=>bv),'texte');await p.waitForFunction(()=>!document.querySelector('#mbar .mp:not([hidden])'),null,{timeout:3000});
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));BASE='http://localhost:'+srv.address().port;browser=await chromium.launch();

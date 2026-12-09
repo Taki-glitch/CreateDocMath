@@ -112,6 +112,10 @@ Tout fonctionne dans le navigateur : les données restent sur votre appareil.
 - **Mode classe** : minuteur par phase en plein écran (tablette, VPI), affichage de la mise en œuvre, phase suivante, +1 min, signal sonore à l'échéance, écran maintenu allumé. Raccourcis : Espace (démarrer / pause), ← →, Échap.
 - **PWA** : installable et utilisable hors connexion (voir ci-dessous).
 
+## Nouveauté : barre de menus simplifiée (refonte UX, lot 2)
+
+Les vues de la fiche (Séance, Séquence, Cahier complet, Fiche élève) sont des **onglets** toujours visibles, avec le **fil d'Ariane** « Séquence › Séance ». Les anciens menus « Fichier » et « Affichage » sont fusionnés en un menu **« ⋯ Plus »** ; « Séquence » et « Séance » restent inchangés. Aucune commande n'est supprimée ; les doublons disparaissent. Détail : `docs/REFONTE-UX.md` §6.
+
 ## Nouveauté : 🏠 Page d'accueil (refonte UX, lot 1)
 
 À l'ouverture, une page d'accueil présente : le rôle du logiciel, six accès rapides (créer une séquence, créer une séance, importer un fichier JSON, reprendre mon dernier travail, créer un cahier élève, retrouver mes ressources), les séquences à reprendre (niveau, nombre de séances, avancement, dernière séance ouverte), les **cinq espaces** (Préparer mes cours, Cahiers élèves, Mes ressources, Mon suivi pédagogique, Mes documents et sauvegardes), l'état de sauvegarde, la recherche (Ctrl+K), les paramètres et l'aide.

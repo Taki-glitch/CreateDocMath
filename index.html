@@ -216,6 +216,13 @@ button,[role=button],[data-a],[data-menu],.cch,.cd,.ckit,.chv,#side a,.sq[data-q
 .hub-l{display:flex;flex-direction:column;gap:8px;min-width:min(420px,80vw)}.hub-i{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;font-size:15px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;min-height:48px}.hub-i:hover{border-color:var(--acc)}.hub-i small{display:block;color:#4a5967;font-size:13px}.hub-i>span:first-child{font-size:20px;width:26px;text-align:center}
 body.dark #home .h-b,body.dark #home .h-c:not(.pri),body.dark #home .h-r,body.dark #home .h-state,body.dark .hub-i{background:#17212b;color:#e3eaf1;border-color:#2c3b4a}body.dark #home h1{color:#9fd3e0}body.dark #home .hd,body.dark #home .h-r small,body.dark #home .h-empty,body.dark #home .h-foot,body.dark .hub-i small,body.dark .h-b kbd{color:#aebccb}body.dark #home .h-r .bar{background:#2c3b4a}
 @media(max-width:600px){.h-w{padding:16px 12px 32px}#home h1{font-size:26px}.h-c{min-height:80px}}
+
+/* barre simplifiée (lot 2) */
+#crumb{font-size:13px;color:#cfd9e2;max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 8px 0 4px}
+#vtabs{display:flex;gap:2px;margin-left:6px;padding-left:8px;border-left:1px solid #ffffff33}
+#mbar .vt{border-radius:6px 6px 0 0}#mbar .vt.act{background:#fff;color:var(--ink);font-weight:600}
+#mbar .mm:last-of-type .mp{left:auto;right:0}
+@media(max-width:1500px){#mbar .tx,#mbar kbd{display:none}}@media(max-width:1350px){#crumb{display:none}}@media(max-width:1180px){#vtabs .vt{padding-left:6px;padding-right:6px}}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f2a37"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <script src="bank_difficultes.js"></script>
@@ -225,12 +232,6 @@ body.dark #home .h-b,body.dark #home .h-c:not(.pri),body.dark #home .h-r,body.da
 <header id="mbar" role="toolbar" aria-label="Menu principal">
  <button class="mb" data-a="home" title="Retour à la page d’accueil" aria-label="Accueil">🏠 Accueil</button>
  <button class="mb dsk ic" data-a="vside" title="Afficher / masquer la liste des fiches" aria-label="Afficher ou masquer la liste des fiches">☰</button>
- <div class="mm"><button class="mb" data-menu="f" aria-haspopup="true" aria-expanded="false">Fichier ▾</button><div class="mp" role="menu" hidden>
-  <button role="menuitem" data-a="imp">📂 Importer (sauvegarde .zip ou .json)…</button><button role="menuitem" data-a="aiimp" title="Fichier .json produit par NotebookLM / Gemini : aperçu puis création d’une nouvelle séquence">🤖 Importer une séquence depuis une IA (.json)…</button><button role="menuitem" data-a="exp">💾 Exporter une sauvegarde (.zip)</button>
-  <hr><button role="menuitem" data-a="exps" title="Une seule séance, à partager avec un collègue">📤 Partager cette séance (.json)</button><button role="menuitem" data-a="expq" title="Fichier à partager avec un collègue">📤 Partager cette séquence (.json)</button>
-  <hr><button role="menuitem" data-a="bank">📚 Banque d’exercices…</button><button role="menuitem" data-a="stor" title="État du stockage, sauvegardes, import, copies de sécurité">🛟 Stockage et sauvegardes…</button>
-  <hr class="msm"><button class="msm" role="menuitem" data-a="docx">📝 Exporter en Word</button><button class="msm" role="menuitem" data-a="print">🖨️ Imprimer / enregistrer en PDF</button><button class="msm" role="menuitem" data-a="hundo">↶ Annuler</button><button class="msm" role="menuitem" data-a="hredo">↷ Rétablir</button><button class="msm" role="menuitem" data-a="dark">🌙 Mode sombre</button><button class="msm" role="menuitem" data-a="help">? Raccourcis et aide</button><hr class="msm">
-  <div id="fsbox"><button role="menuitem" data-a="fspick" title="Chrome / Edge : copie automatique dans un dossier de votre choix">📁 Dossier de sauvegarde automatique…</button><div id="fsst" style="font-size:11px;color:#5b6b7a;padding:0 12px 4px"></div></div></div></div>
  <div class="mm"><button class="mb" data-menu="q" aria-haspopup="true" aria-expanded="false">Séquence ▾</button><div class="mp" role="menu" hidden>
   <button role="menuitem" data-a="newq">+ Nouvelle séquence</button><button role="menuitem" data-a="dupq" title="Copier la séquence et toutes ses séances (réutilisation l’an prochain)">⧉ Dupliquer la séquence</button><button role="menuitem" data-a="clone" title="Copier la séquence et ses séances pour une autre classe, avec décalage des dates">🏫 Copier pour une autre classe…</button><button role="menuitem" data-a="saveseqmodel">★ Enregistrer la séquence comme modèle…</button><button role="menuitem" data-a="renum" title="Renuméroter les séances de la séquence de 1 à N, dans l’ordre actuel">1…N Renuméroter les séances</button>
   <hr><button role="menuitem" data-a="cov">📊 Couverture du B.O.</button><button role="menuitem" data-a="comp">🎯 Suivi des compétences</button>
@@ -239,15 +240,19 @@ body.dark #home .h-b,body.dark #home .h-c:not(.pri),body.dark #home .h-r,body.da
   <button role="menuitem" data-a="news">+ Nouvelle séance</button><div id="mtpl"></div><button role="menuitem" data-a="dup">⧉ Dupliquer la séance</button><button role="menuitem" data-a="models">📚 Bibliothèque de modèles…</button><button role="menuitem" data-a="savemodel" title="Enregistrer la séance courante comme modèle">★ Enregistrer comme modèle…</button>
   <hr><button role="menuitem" data-a="mup">↑ Monter la séance</button><button role="menuitem" data-a="mdn">↓ Descendre la séance</button>
   <hr><button role="menuitem" class="dng" data-a="dels">🗑 Supprimer la séance…</button></div></div>
- <div class="mm"><button class="mb" data-menu="v" aria-haspopup="true" aria-expanded="false">Affichage ▾</button><div class="mp" role="menu" hidden>
-  <button role="menuitem" data-a="vback">📄 Fiche de séance</button><button role="menuitem" data-a="seq">📋 Fiche séquence</button><button role="menuitem" data-a="all">📑 Cahier complet de la séquence</button><button role="menuitem" data-a="eleve">🎒 Fiche élève</button>
-  <hr><button role="menuitem" data-a="cahier">📚 Cahier modèle de l’élève…</button>
-  <hr><button role="menuitem" data-a="texte">📓 Cahier de textes</button><button role="menuitem" data-a="annee">📅 Progression annuelle</button><button role="menuitem" data-a="cov">📊 Couverture du B.O.</button><button role="menuitem" data-a="comp">🎯 Suivi des compétences</button>
-  <hr><button role="menuitem" data-a="cal">🗓 Calendrier…</button>
-  <hr><label><input type="checkbox" id="short">Trame seule (sans analyse didactique)</label></div></div>
+ <span id="crumb" class="dsk" aria-live="polite"></span>
+ <div id="vtabs" class="dsk" role="group" aria-label="Vue du document"><button class="mb vt" data-a="vback">📄 Séance</button><button class="mb vt" data-a="seq">📋 Séquence</button><button class="mb vt" data-a="all">📑 Cahier complet</button><button class="mb vt" data-a="eleve">🎒 Fiche élève</button></div>
  <span class="sp"></span>
  <button class="mb" data-a="cmdk" title="Rechercher dans tout le contenu / lancer une commande (Ctrl+K)" aria-label="Rechercher ou lancer une commande">🔎<kbd>Ctrl K</kbd></button>
- <button class="mb pri" data-a="chrono">⏱ Mode classe</button><button class="mb dsk" data-a="docx" title="Exporter la vue affichée en Word">📝 Word</button><button class="mb dsk" data-a="print" title="Imprimer ou enregistrer en PDF">🖨️ PDF</button>
+ <button class="mb pri" data-a="chrono">⏱ Mode classe</button><button class="mb dsk" data-a="docx" title="Exporter la vue affichée en Word" aria-label="Exporter en Word">📝<span class="tx"> Word</span></button><button class="mb dsk" data-a="print" title="Imprimer ou enregistrer en PDF" aria-label="Imprimer ou enregistrer en PDF">🖨️<span class="tx"> PDF</span></button>
+ <div class="mm"><button class="mb" data-menu="f" aria-label="Plus d’outils" aria-haspopup="true" aria-expanded="false" title="Autres outils : banque, cahier, suivi, import et export">⋯<span class="tx"> Plus</span> ▾</button><div class="mp" role="menu" hidden>
+  <div class="mh" role="presentation">Mes outils</div><button role="menuitem" data-a="bank">📚 Banque d’exercices…</button><button role="menuitem" data-a="cahier">📚 Cahier modèle de l’élève…</button><button role="menuitem" data-a="texte">📓 Cahier de textes</button><button role="menuitem" data-a="annee">📅 Progression annuelle</button><button role="menuitem" data-a="cal">🗓 Calendrier…</button>
+  <hr><div class="mh" role="presentation">Documents et sauvegardes</div><button role="menuitem" data-a="imp">📂 Importer (sauvegarde .zip ou .json)…</button><button role="menuitem" data-a="aiimp" title="Fichier .json produit par NotebookLM / Gemini : aperçu puis création d’une nouvelle séquence">🤖 Importer une séquence depuis une IA (.json)…</button><button role="menuitem" data-a="exp">💾 Exporter une sauvegarde (.zip)</button>
+  <button role="menuitem" data-a="exps" title="Une seule séance, à partager avec un collègue">📤 Partager cette séance (.json)</button><button role="menuitem" data-a="expq" title="Fichier à partager avec un collègue">📤 Partager cette séquence (.json)</button><button role="menuitem" data-a="stor" title="État du stockage, sauvegardes, import, copies de sécurité">🛟 Stockage et sauvegardes…</button>
+  <div id="fsbox"><button role="menuitem" data-a="fspick" title="Chrome / Edge : copie automatique dans un dossier de votre choix">📁 Dossier de sauvegarde automatique…</button><div id="fsst" style="font-size:11px;color:#5b6b7a;padding:0 12px 4px"></div></div>
+  <hr><label><input type="checkbox" id="short">Trame seule (sans analyse didactique)</label>
+  <hr class="msm"><div class="mh msm" role="presentation">Vue</div><button class="msm" role="menuitem" data-a="vback">📄 Fiche de séance</button><button class="msm" role="menuitem" data-a="seq">📋 Fiche séquence</button><button class="msm" role="menuitem" data-a="all">📑 Cahier complet de la séquence</button><button class="msm" role="menuitem" data-a="eleve">🎒 Fiche élève</button>
+  <hr class="msm"><button class="msm" role="menuitem" data-a="docx">📝 Exporter en Word</button><button class="msm" role="menuitem" data-a="print">🖨️ Imprimer / enregistrer en PDF</button><button class="msm" role="menuitem" data-a="hundo">↶ Annuler</button><button class="msm" role="menuitem" data-a="hredo">↷ Rétablir</button><button class="msm" role="menuitem" data-a="dark">🌙 Mode sombre</button><button class="msm" role="menuitem" data-a="help">? Raccourcis et aide</button></div></div>
  <span class="gap"></span>
  <button class="mb dsk ic" data-a="vform" title="Aperçu seul / formulaire + aperçu" aria-label="Masquer ou afficher le formulaire">👁</button><button class="mb dsk ic" data-a="hundo" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button><button class="mb dsk ic" data-a="hredo" title="Rétablir (Ctrl+Y)" aria-label="Rétablir">↷</button><button class="mb dsk ic" data-a="dark" title="Mode sombre" aria-label="Mode sombre">🌙</button><button class="mb dsk ic" data-a="help" title="Raccourcis clavier" aria-label="Aide : raccourcis clavier">?</button>
 </header>
@@ -854,7 +859,8 @@ function check(){const s=S(),q=Q();if(!s)return;const tx=v=>(v||'').trim(),T=s.p
  if(!tx(q.bo+q.capacites))w.push('B.O. non renseigné pour la séquence');
  if(s.type!=='eval'&&!tx(s.difficultes))w.push('Difficultés anticipées non renseignées');
  $('chks').textContent='Contrôle de la fiche'+(w.length?' ('+w.length+' ⚠)':' ✓');$('chk').innerHTML=maChk(s)+(w.length?w.map(x=>'<div class="ck">⚠ '+esc(x)+(x.startsWith('Phases :')?' · <u data-a="fixdur" style="cursor:pointer" title="Durée de la séance = somme des phases">ajuster</u>':'')+'</div>').join(''):'<div class="ck ok">✓ Fiche complète</div>')}
-function list(){bilan();check();undoUI();tagUI();tplUI();
+function crumb(){const e=$('crumb'),s=S(),q=Q();if(!e)return;e.textContent=s&&q?(q.nom||'(sans nom)')+' › S'+s.numero+(s.nom?' – '+s.nom:''):''}
+function list(){crumb();bilan();check();undoUI();tagUI();tplUI();
  const lv=$('lvf'),nl=q=>(q.niveau||'').trim()||'(sans niveau)',nv=uniq(db.seqs.map(nl));
  if(lv.dataset.k!==nv.join('|')){const f=lv.value;lv.dataset.k=nv.join('|');lv.innerHTML='<option value="">Tous les niveaux</option>'+nv.map(n=>'<option>'+esc(n)+'</option>').join('');lv.value=nv.includes(f)?f:''}
  const w=norm($('lf').value).split(/\s+/).filter(Boolean),m=t=>w.every(x=>norm(t).includes(x)),ico={'':'○',prete:'◐',faite:'●'};
@@ -932,7 +938,7 @@ function preview(){const s=S(),q=Q();if(!s)return;eUI();
   msg=bv?M[bv]:db.short?'L’option « Trame seule » est cochée : l’analyse didactique est masquée.':'',
   act=bv?'<u data-a="vback">revenir à la fiche de séance</u>':'<u data-a="unshort">réafficher l’analyse didactique</u>';
   $('vb').hidden=!msg;$('vb').innerHTML=msg?'⚠ '+msg+' · '+act:'';
-  ['seq','all','eleve','texte','annee','cov','comp'].forEach(k=>{const b=document.querySelector('#mbar [data-a="'+k+'"]');if(b)b.classList.toggle('act',bv===k)})}
+  ['seq','all','eleve','texte','annee','cov','comp'].forEach(k=>document.querySelectorAll('#mbar [data-a="'+k+'"]').forEach(b=>b.classList.toggle('act',bv===k)));document.querySelectorAll('#vtabs .vt').forEach(b=>{const on=(b.dataset.a==='vback'?bv==='':bv===b.dataset.a);b.classList.toggle('act',on);b.setAttribute('aria-pressed',on?'true':'false')})}
  if(bv==='seq')$('prev').innerHTML=seqHTML(q);else if(bv==='eleve')$('prev').innerHTML=eleveHTML(s,q);else if(bv==='texte')$('prev').innerHTML=texteHTML(q);else if(bv==='annee')$('prev').innerHTML=anneeHTML();else if(bv==='cov')$('prev').innerHTML=covHTML(q);else if(bv==='comp')$('prev').innerHTML=compHTML();else if(bv==='all')$('prev').innerHTML=seqHTML(q)+db.seances.filter(x=>x.seq===q.id).sort((a,b)=>a.numero-b.numero).map(x=>`<div style="break-before:page;page-break-before:always">${ficheHTML(x,q)}</div>`).join('');
  else $('prev').innerHTML=ficheHTML(s,q);
  const land=bv==='eleve'&&!!EL().d;$('prev').classList.toggle('land',land);let st=$('pgs');if(!st){st=document.createElement('style');st.id='pgs';document.head.append(st)}
