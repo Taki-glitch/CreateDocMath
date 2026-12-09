@@ -44,4 +44,5 @@ Règles : **ne rien casser, préserver les données, un lot = une pull request t
 2. **Lot C** : méthode de pagination. Proposition : paginer en mesurant les hauteurs dans un conteneur A4 calqué sur la mise en page d'impression, afin d'obtenir une table des matières avec numéros de page exacts.
 3. **Phase 5** : création d'un projet Supabase et fourniture de l'URL publique et de la clé publique (jamais la clé de service).
 
-- [x] Phase 1 : accueil v2 et champ `maj` (v27). Prochaine : 1bis (fin de la séquence cachée), puis mode simple/avancé.
+## Audit UX v26
+Voir `docs/AUDIT-UX-V26.md` : état des lieux et plan des phases 1 à 8 (en attente de validation).
