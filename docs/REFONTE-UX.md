@@ -69,6 +69,10 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - Word, PDF et le menu « Plus » passent en icônes sous 1500 px (nom accessible conservé). Le menu « Plus » est aligné à droite pour ne pas sortir de l'écran.
 - Tests adaptés (pas supprimés) : vues par onglets, « Trame seule » dans « Plus », 3 menus au lieu de 4.
 
-## 7. Lot H : fiabilisation des tests
+## 8. Charte graphique commune (lot C)
 
-Trois tests échouaient avant la refonte : `hygiène du dépôt` (`.patch/`, ZIP, workflow et `.gitignore` manquants : corrigé), `cahier phase 3` (`page.route` n'intercepte pas ce que sert le service worker : test scindé en deux, le premier avec `serviceWorkers:'block'`) et `deux onglets` (le 2e onglet s'ouvrait avant l'écriture de la base initiale du 1er : attente de l'enregistrement). Aucune assertion supprimée.
+- Une seule palette de barre : `--bar` #1b365d (marine), `--bar-h` survol, `--side` panneau latéral, `--focus` #f2a900 (anneau de focus partagé), `--r` rayon des boutons.
+- Accueil : bandeau marine pleine largeur (titre blanc, boutons Rechercher / Paramètres / Aide au style de la barre).
+- Éditeur : barre, menu latéral et navigation mobile utilisent les mêmes variables.
+- Cahier : barre alignée sur les mêmes variables + bouton « 🏠 Accueil ».
+- `theme-color` (HTML et manifeste) = #1b365d. Mode sombre et impression inchangés. Aucune donnée touchée.

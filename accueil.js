@@ -58,9 +58,9 @@ function render(){
  const rec=fresh?'<p class="h-empty">Vous n’avez pas encore de séquence. Créez la première : une séquence regroupe les séances d’un chapitre.</p>'
   :'<div class="h-rec">'+R.map(x=>{const q=x.q,n=x.ss.length,pc=n?Math.round(100*x.done/n):0,cs=db.seances.find(s=>s.id===db.cur);
    return '<button type="button" class="h-r" data-r="'+esc(q.id)+'"><b>'+esc(q.nom||'(sans nom)')+'</b><span>'+esc([q.niveau,q.classe].filter(Boolean).join(' · ')||'Niveau non précisé')+'</span><span>'+n+' séance'+(n>1?'s':'')+' · '+x.done+' prête'+(x.done>1?'s':'')+' ou faite'+(x.done>1?'s':'')+'</span><span class="bar" role="img" aria-label="Avancement : '+pc+' %"><i style="width:'+pc+'%"></i></span>'+(x.cur&&cs?'<small>Dernière séance ouverte : S'+esc(cs.numero)+(cs.nom?' – '+esc(cs.nom):'')+'</small>':'')+'</button>'}).join('')+'</div>';
- el.innerHTML='<div class="h-w"><header class="h-top"><div><h1>CreateDocMaths</h1><p class="h-sub">Préparez vos cours, construisez vos séquences et créez les documents de vos élèves.</p></div>'
-  +'<div class="h-tools"><button type="button" class="h-b" data-h="search" aria-label="Rechercher dans tout le contenu (Ctrl+K)">🔎 Rechercher <kbd>Ctrl K</kbd></button><button type="button" class="h-b" data-hub="params">⚙ Paramètres</button><button type="button" class="h-b" data-h="help">? Aide</button></div></header>'
-  +'<div class="h-state" id="h-st" role="status"></div>'
+ el.innerHTML='<header class="h-bar"><div class="h-in"><div><h1>CreateDocMaths</h1><p class="h-sub">Préparez vos cours, construisez vos séquences et créez les documents de vos élèves.</p></div>'
+  +'<div class="h-tools"><button type="button" class="h-b" data-h="search" aria-label="Rechercher dans tout le contenu (Ctrl+K)">🔎 Rechercher <kbd>Ctrl K</kbd></button><button type="button" class="h-b" data-hub="params">⚙ Paramètres</button><button type="button" class="h-b" data-h="help">? Aide</button></div></div></header>'
+  +'<div class="h-w"><div class="h-state" id="h-st" role="status"></div>'
   +'<h2>Par où commencer ?</h2><div class="h-grid h-q">'
   +card('h-c pri','newq','＋','Créer une séquence','Un chapitre, avec ses séances')
   +card('h-c','news','＋','Créer une séance','Ajouter une séance à la séquence ouverte')
