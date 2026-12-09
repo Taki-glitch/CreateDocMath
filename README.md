@@ -314,3 +314,6 @@ Bouton « Assistant : préparer mon premier chapitre pas à pas » sur l'accueil
 
 ## Éditeur en sept sections (phase 4, v31)
 Formulaire regroupé en sept sections repliables, aide courte facultative, barre de contexte (séquence/séance actives, état, avancement, document affiché) et actions rapides (dupliquer, modèle, exporter, fiche élève, supprimer). Voir `docs/REFONTE-UX.md` §13.
+
+## Cahier élève (phase 5, v32)
+Modèles de cahier (cours, activités, exercices, complet), étapes, lien préparation/cahier visible, explication des versions de corrigés. Voir `docs/REFONTE-UX.md` §14.

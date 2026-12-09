@@ -126,3 +126,13 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - **Actions contextuelles** dans cette barre, qui réutilisent les commandes existantes : Dupliquer, Modèle (enregistrer comme modèle), Exporter (cette séance, .json), Fiche élève, Supprimer. Masquée quand il n'y a aucune séquence.
 - Aucun champ de données ajouté, aucune migration. L'identifiant `#cbar` du mode classe n'est pas réutilisé (la barre s'appelle `#ctxbar`).
 - Tests : 2 nouveaux (sections, champs conservés, repli, aide, barre, actions ; mode simple, téléphone, barre fixe).
+
+## 14. Phase 5 — cahier élève plus accessible (v32)
+
+- **Modèles de cahier** (« + Depuis un modèle… » dans la barre du cahier et dans l'écran vide) : Cahier vide, de cours (attendus + trace écrite), d'activités (découverte + situation-problème), d'exercices (exercices + révision), complet (les six types de blocs). Simples points de départ : un chapitre avec quelques blocs, que l'on modifie librement. « + Cahier » reste un cahier vide, comme avant.
+- **Étapes** : l'écran « aucun cahier » liste les neuf grandes étapes (créer, chapitre, importer une préparation, activités, traces écrites, exercices, tâches complexes, évaluations, exporter).
+- **Lien préparation ↔ cahier visible** : la liste des chapitres affiche la séquence associée (🔗), chaque bloc importé indique son origine (« importé de … »), et une note rappelle que cahier et préparation sont indépendants (rien n'est écrasé, réimport avec aperçu et validation, corrigés enseignants séparés). Le système d'import existant n'est pas modifié.
+- **Versions et corrigés** : bouton « Que contient chaque version ? » (Enseignant / Élève avec corrigés / Élève sans corrigés, options en ligne et PDF) et phrase d'explication qui suit la version choisie dans l'aperçu.
+- Aucune migration, aucun champ de données ajouté. Impression, PDF et export inchangés (nouveaux éléments en classe `.scr`, non imprimés).
+- Limite : le lien préparation → cahier (savoir dans quels cahiers une séquence est utilisée) n'est visible que depuis le cahier.
+- Tests : 1 nouveau (modèles, annulation, « + Cahier » inchangé, étapes, lien visible, versions, persistance, préparations intactes).
