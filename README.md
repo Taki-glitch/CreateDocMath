@@ -299,3 +299,6 @@ Dans `bank_difficultes.js`, ajoutez des lignes `["Thème", "Titre", "Description
 Programmes officiels de mathématiques du cycle 3 (6e), du cycle 4 (annexe 2 et attendus de fin d'année de 5e, 4e et 3e) et programme de mathématiques intégré à l'enseignement scientifique de 1re générale. Le « bilan de compétences par chapitre » est un document personnel de l'auteur.
 
 - **Charte commune** : accueil, éditeur et cahier partagent la même barre marine, le même anneau de focus et les mêmes boutons (voir `docs/REFONTE-UX.md` §8). Le cahier a un bouton « Accueil ».
+
+## Accueil v2 (phase 1, v27)
+Quatre accès rapides, descriptions des espaces, bienvenue en base vide, séquences et cahiers récents, champ facultatif `maj` (dernière modification, sans migration). Détails : `docs/REFONTE-UX.md` §9.

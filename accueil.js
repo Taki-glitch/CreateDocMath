@@ -12,12 +12,15 @@ let el=null,open=false,mo=null,opener=null;
 const untouched=()=>db.seqs.length===1&&db.seances.length<=1&&(db.seqs[0].nom||'')==='Nouvelle séquence'&&!(db.seqs[0].bo||'').trim()&&db.seances.every(s=>!(s.objectifs||'').trim()&&(s.nom||'')==='Nouvelle séance');
 function seqInfo(q){const ss=db.seances.filter(x=>x.seq===q.id).sort((a,b)=>a.numero-b.numero),done=ss.filter(s=>s.statut==='prete'||s.statut==='faite').length;
  return{q,ss,done,cur:ss.some(s=>s.id===db.cur)}}
-/* « récents » : la séquence de la séance courante d'abord, puis les autres séquences, les plus récemment créées en premier (aucune date de modification n'est enregistrée) */
-function recents(){const L=db.seqs.map(seqInfo);L.reverse();L.sort((a,b)=>(b.cur?1:0)-(a.cur?1:0));return L.slice(0,4)}
+/* « récents » : classés par date de dernière modification (champ facultatif `maj`, absent des anciennes données).
+   Les séquences sans `maj` passent après, la séquence de la séance courante d'abord, puis les plus récemment créées : une séquence seulement créée n'est jamais présentée comme « modifiée ». */
+const majOf=x=>Math.max(+x.q.maj||0,...x.ss.map(s=>+s.maj||0));
+function recents(){const L=db.seqs.map(seqInfo);L.forEach(x=>x.maj=majOf(x));L.reverse();L.sort((a,b)=>(b.maj-a.maj)||((b.cur?1:0)-(a.cur?1:0)));return L.slice(0,4)}
+const dFr=ms=>{try{return new Date(ms).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}catch(e){return''}};
 
 /* ---- actions : chaque entrée réutilise une fonction existante ---- */
 function toEditor(){hide()}
-function resume(qid){const ss=db.seances.filter(x=>x.seq===qid).sort((a,b)=>a.numero-b.numero),c=ss.find(x=>x.id===db.cur)||ss.find(x=>x.statut!=='faite')||ss[ss.length-1];
+function resume(qid){const ss=db.seances.filter(x=>x.seq===qid).sort((a,b)=>a.numero-b.numero),rec=ss.filter(x=>+x.maj).sort((a,b)=>b.maj-a.maj)[0],c=rec||ss.find(x=>x.id===db.cur)||ss.find(x=>x.statut!=='faite')||ss[ss.length-1];
  hide();if(c){db.cur=c.id;try{OQ.set(qid,true)}catch(e){}show();if(smallScr())mvGo('form')}}
 function view(v){hide();bv=v;preview();if(smallScr())mvGo('prev')}
 const ACT={
@@ -26,7 +29,7 @@ const ACT={
  news:()=>{hide();const s=S();addSeance(s?s.seq:db.seqs[0].id);show();if(smallScr())mvGo('form')},
  imp:()=>{hide();$('impf').click()},
  aiimp:()=>{hide();$('aif').click()},
- last:()=>{const s=S();resume(s?s.seq:db.seqs[0].id)},
+ last:()=>{const L=recents(),s=S();resume(L.length&&L[0].maj?L[0].q.id:(s?s.seq:db.seqs[0].id))},
  cahier:()=>{hide();CAH.open()},
  search:()=>{hide();cmdk()},
  bank:()=>{hide();bankOpen()},
@@ -57,32 +60,33 @@ function render(){
  const R=recents(),fresh=untouched();
  const rec=fresh?'<p class="h-empty">Vous n’avez pas encore de séquence. Créez la première : une séquence regroupe les séances d’un chapitre.</p>'
   :'<div class="h-rec">'+R.map(x=>{const q=x.q,n=x.ss.length,pc=n?Math.round(100*x.done/n):0,cs=db.seances.find(s=>s.id===db.cur);
-   return '<button type="button" class="h-r" data-r="'+esc(q.id)+'"><b>'+esc(q.nom||'(sans nom)')+'</b><span>'+esc([q.niveau,q.classe].filter(Boolean).join(' · ')||'Niveau non précisé')+'</span><span>'+n+' séance'+(n>1?'s':'')+' · '+x.done+' prête'+(x.done>1?'s':'')+' ou faite'+(x.done>1?'s':'')+'</span><span class="bar" role="img" aria-label="Avancement : '+pc+' %"><i style="width:'+pc+'%"></i></span>'+(x.cur&&cs?'<small>Dernière séance ouverte : S'+esc(cs.numero)+(cs.nom?' – '+esc(cs.nom):'')+'</small>':'')+'</button>'}).join('')+'</div>';
+   return '<button type="button" class="h-r" data-r="'+esc(q.id)+'"><b>'+esc(q.nom||'(sans nom)')+'</b><span>'+esc([q.niveau,q.classe].filter(Boolean).join(' · ')||'Niveau non précisé')+'</span><span>'+n+' séance'+(n>1?'s':'')+' · '+x.done+' prête'+(x.done>1?'s':'')+' ou faite'+(x.done>1?'s':'')+'</span>'+(x.maj?'<span>Modifiée le '+esc(dFr(x.maj))+'</span>':'')+'<span class="bar" role="img" aria-label="Avancement : '+pc+' %"><i style="width:'+pc+'%"></i></span>'+(x.cur&&cs?'<small>Dernière séance ouverte : S'+esc(cs.numero)+(cs.nom?' – '+esc(cs.nom):'')+'</small>':'')+'</button>'}).join('')+'</div>';
  el.innerHTML='<header class="h-bar"><div class="h-in"><div><h1>CreateDocMaths</h1><p class="h-sub">Préparez vos cours, construisez vos séquences et créez les documents de vos élèves.</p></div>'
   +'<div class="h-tools"><button type="button" class="h-b" data-h="search" aria-label="Rechercher dans tout le contenu (Ctrl+K)">🔎 Rechercher <kbd>Ctrl K</kbd></button><button type="button" class="h-b" data-hub="params">⚙ Paramètres</button><button type="button" class="h-b" data-h="help">? Aide</button></div></div></header>'
   +'<div class="h-w"><div class="h-state" id="h-st" role="status"></div>'
+  +(fresh?'<section class="h-welcome" aria-labelledby="h-bv"><h2 id="h-bv">Bienvenue</h2><p>Une <b>séquence</b> regroupe les séances d’un chapitre (par exemple « Théorème de Pythagore », en quatre séances). Commencez par en créer une : vous préparerez ensuite chaque séance, puis le cahier de vos élèves.</p><p>Vos données restent <b>dans ce navigateur, sur cet appareil</b> : rien n’est envoyé sur internet. Exportez de temps en temps une sauvegarde (espace « Mes documents et sauvegardes »).</p></section>':'')
   +'<h2>Par où commencer ?</h2><div class="h-grid h-q">'
   +card('h-c pri','newq','＋','Créer une séquence','Un chapitre, avec ses séances')
-  +card('h-c','news','＋','Créer une séance','Ajouter une séance à la séquence ouverte')
-  +card('h-c','imp','📂','Importer un fichier JSON','Ou une sauvegarde .zip')
-  +card('h-c','last','▶','Reprendre mon dernier travail','Retrouver la séance ouverte')
+  +(fresh?card('h-c','imp','📂','Importer un fichier existant','Une sauvegarde .zip ou .json'):card('h-c','last','▶','Reprendre mon travail','Retrouver la dernière séance modifiée'))
   +card('h-c','cahier','📚','Créer un cahier élève','Le cahier que lisent vos élèves')
-  +card('h-c','',  '🔍','Retrouver mes ressources','Exercices, obstacles, modèles','res')+'</div>'
-  +'<h2>Reprendre mon travail</h2>'+rec
+  +card('h-c','aiimp','🤖','Importer une séquence IA','Fichier .json produit par NotebookLM ou Gemini')+'</div>'
+  +(fresh?'':'<h2>Mes séquences récentes</h2>'+rec)+'<div id="h-cah"></div>'
   +'<h2>Mes cinq espaces</h2><div class="h-grid h-s">'
-  +card('h-c sp','prep','1','Préparer mes cours','Séquences, séances, déroulement, B.O., documents')
-  +card('h-c sp','cahier','2','Créer mes cahiers élèves','Chapitres, activités, traces écrites, exercices')
-  +card('h-c sp','','3','Mes ressources','Banques d’exercices et d’obstacles, modèles','res')
-  +card('h-c sp','','4','Mon suivi pédagogique','Progression, calendrier, cahier de textes, compétences','suivi')
-  +card('h-c sp','','5','Mes documents et sauvegardes','Import, export, copies de sécurité','docs')+'</div>'
+  +card('h-c sp','prep','1','Préparer mes cours','Créez vos séquences, préparez vos séances et construisez vos documents pédagogiques.')
+  +card('h-c sp','cahier','2','Créer mes cahiers élèves','Transformez vos préparations en documents destinés à vos élèves.')
+  +card('h-c sp','','3','Mes ressources','Retrouvez vos exercices, modèles et activités pour gagner du temps.','res')
+  +card('h-c sp','','4','Mon suivi pédagogique','Suivez votre progression, vos compétences et votre calendrier.','suivi')
+  +card('h-c sp','','5','Mes documents et sauvegardes','Importez, exportez et protégez vos documents.','docs')+'</div>'
   +'<p class="h-foot">Toutes vos données restent dans ce navigateur. Pour revenir ici : bouton « 🏠 Accueil » de la barre du haut.</p></div>';
- mirror()}
+ mirror();cahiers()}
+function cahiers(){if(!window.CAH||!CAH.peek)return;CAH.peek().then(L=>{const h=$h('h-cah');if(!h||!open||!L.length)return;
+ h.innerHTML='<h2>Mes cahiers récents</h2><div class="h-rec">'+L.map(c=>'<button type="button" class="h-r" data-cah="'+esc(c.id)+'"><b>'+esc(c.nom)+'</b><span>'+c.n+' chapitre'+(c.n>1?'s':'')+'</span>'+(c.maj?'<span>Modifié le '+esc(dFr(Date.parse(c.maj)))+'</span>':'')+'</button>').join('')+'</div>'})}
 function mirror(){if(!open)return;const a=$h('st'),b=$h('stbn'),t=$h('h-st');if(t)t.innerHTML=(a?a.innerHTML:'')+(b&&b.innerHTML?'<div>'+b.innerHTML+'</div>':'')}
 
 /* ---- ouverture / fermeture (même principe que le cahier : le reste de l'application est rendu inerte) ---- */
 function mk(){if(el)return;el=document.createElement('main');el.id='home';el.setAttribute('aria-label','Accueil CreateDocMaths');el.hidden=true;document.body.append(el);
- el.addEventListener('click',e=>{const h=e.target.closest('[data-h]'),k=e.target.closest('[data-hub]'),r=e.target.closest('[data-r]');
-  if(h&&ACT[h.dataset.h])ACT[h.dataset.h]();else if(k)hub(k.dataset.hub);else if(r)resume(r.dataset.r)})}
+ el.addEventListener('click',e=>{const h=e.target.closest('[data-h]'),k=e.target.closest('[data-hub]'),r=e.target.closest('[data-r]'),cb=e.target.closest('[data-cah]');
+  if(h&&ACT[h.dataset.h])ACT[h.dataset.h]();else if(k)hub(k.dataset.hub);else if(r)resume(r.dataset.r);else if(cb){const id=cb.dataset.cah;hide();CAH.open().then(()=>CAH.sel(id))}})}
 function showHome(){mk();if(open){render();return}opener=document.activeElement;open=true;render();el.hidden=false;document.body.classList.add('home-open');
  document.querySelectorAll('body>*:not(#home):not(.mdl):not(script):not(style):not(#toast):not(#boot)').forEach(x=>{if(!x.inert){x.inert=true;x.dataset.homei='1'}});
  const st=$h('st'),sb=$h('stbn');if(!mo&&window.MutationObserver){mo=new MutationObserver(mirror);[st,sb].forEach(n=>n&&mo.observe(n,{childList:true,subtree:true,characterData:true}))}
