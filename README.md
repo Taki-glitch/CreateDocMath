@@ -305,3 +305,6 @@ Quatre accès rapides, descriptions des espaces, bienvenue en base vide, séquen
 
 ## Aucune séquence créée d'office (phase 1bis, v28)
 Une installation neuve est vide : l'éditeur propose de créer ou d'importer une séquence. Voir `docs/REFONTE-UX.md` §10.
+
+## Mode simple / avancé (phase 2, v29)
+Réglage « Mode d'utilisation » (menu Plus, Paramètres de l'accueil). Simple par défaut sur une base vide, avancé pour une base existante. Les sections avancées sont masquées, jamais supprimées. Voir `docs/REFONTE-UX.md` §11.

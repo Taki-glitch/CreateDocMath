@@ -95,3 +95,14 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - Aucune migration : les bases existantes sont inchangées (y compris une ancienne séquence « Nouvelle séquence » vide, simplement détectée comme vierge par l'accueil).
 - Tests : le helper `booted()` crée une séquence quand la base est vide (comme le bouton), car les tests supposaient une séquence d'office ; 1 assertion adaptée (démarrage « fiches vides » = base vide) ; 2 nouveaux tests (vue vide + toutes les commandes tolérées + persistance + suppression/annulation ; accueil/import/accès direct).
 - Limite connue : en vue vide, les onglets de vue et « Mode classe » restent visibles (inactifs, message d'aide).
+
+## 11. Phase 2 — mode simple / avancé (v29)
+
+- Réglage local `cdm3_mode` (`simple` ou `avance`), jamais lié aux données.
+- **Choix par défaut** (une seule fois, puis mémorisé) : base vide ou séquence vierge → **simple** ; toute base contenant du travail → **avancé** (rien ne change pour un utilisateur existant).
+- Même éditeur, mêmes champs, mêmes fonctions : en mode simple, les sections avancées reçoivent la classe `.adv` et sont masquées en CSS (`display:none`). Rien n'est supprimé, vidé ni modifié ; l'aperçu, l'impression, les exports et la sauvegarde sont identiques dans les deux modes.
+- **Visible en simple** : séquence (nom, niveau, classe), séance (n°, date, durée, nom, type, état, étiquettes, objectifs, prérequis), déroulement (phases et leurs réglages, travail personnel, activité, trace écrite), contrôle de la fiche.
+- **Masqué en simple** : références et contenus du B.O., capacités, cadre, recommandations, couverture et suivi des compétences, prérequis TICE, objectifs de fin de séance, titre d'activité, analyse didactique (difficultés, différenciation, compétences, choix didactiques, évaluation), banque d'obstacles, multi-agenda, synthèse de la fiche séquence, panneau « Compétences de la séquence ».
+- **Changer de mode** : menu `⋯ Plus` → « Mode : … », ou Accueil → Paramètres → « Mode d'utilisation », ou bouton en bas du formulaire en mode simple. « Banque d'obstacles » (depuis l'accueil) passe automatiquement en avancé.
+- Limites connues : en mode simple, le contrôle de la fiche peut encore mentionner un champ masqué ; la recherche Ctrl+K trouve aussi le contenu des champs masqués.
+- Tests : les tests historiques tournent en mode avancé (`ctx()` l'impose, `ctx({mode:'defaut'})` laisse le choix automatique) ; 1 nouveau test (défauts, visibilité, conservation des données, bascule, persistance, accueil).
