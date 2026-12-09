@@ -1,0 +1,60 @@
+# Refonte de l'expérience utilisateur : audit (lot 0) et suivi des lots
+
+Principe : **simplifier sans rien retirer**. Aucune migration de données, aucune nouvelle structure de stockage. Un lot = une livraison testable ; validation avant chaque lot structurel.
+
+## 1. État de départ (lot 0)
+
+Mesuré sur le dépôt livré (build v23) :
+
+| Élément | Constat |
+|---|---|
+| Démarrage | l'éditeur s'ouvre directement : barre de menus (Fichier, Séquence, Séance, Affichage), liste, formulaire, aperçu. Aucune orientation pour un nouvel utilisateur. |
+| Menus | **Fichier** 12 commandes, **Séquence** 8, **Séance** 8, **Affichage** 14 ; certaines commandes sont en double (Couverture du B.O. et Suivi des compétences : Séquence et Affichage ; export Word / PDF : barre et menu Fichier). |
+| Outils cachés | banque d'exercices, modèles, calendrier, stockage : uniquement dans les menus ; banque d'obstacles : dans un volet replié de la fiche. |
+| Cahier de l'élève | module séparé (`cahier.js`, `cahier-liaison.js`), ouvert depuis Affichage ▸ « Cahier modèle de l'élève… ». La création d'un cahier **depuis une séquence** n'est pas visible depuis la séquence. |
+| Données | `cdm3db` (séquences, séances, noyau), `cdm3cahiers` (cahiers), `cdm3h` (dossier de sauvegarde). **Aucune date de dernière modification** n'est enregistrée sur les séquences ni les séances. |
+| Tests | suite Playwright : 96 tests au départ (dont ceux du multi-agenda). **2 échecs déjà présents avant le lot 1** : `cahier phase 3 : module chargé à la demande` et `hygiène du dépôt` (dossier `.patch/` et archive ZIP encore dans le dépôt, workflow GitHub Actions absent). Non corrigés ici : ils relèvent du lot H de `docs/ROADMAP.md`. |
+
+## 2. Risques identifiés
+
+1. **Couplage global** : `cahier*.js` dépendent de ≈ 20 identifiants globaux d'`index.html` (test « contrat des fonctions partagées »). Les nouveaux composants vivent dans des fichiers dédiés et n'appellent que des fonctions existantes.
+2. **Tests qui supposent l'éditeur visible au démarrage** : l'accueil les masquerait. Le harnais fixe donc `sessionStorage.cdm_home=0` par défaut (`ctx()`), et seuls les tests de l'accueil l'omettent. Les utilisateurs peuvent aussi ouvrir l'éditeur directement avec `index.html#editeur`.
+3. **Accessibilité** : l'accueil rend le reste de l'application inerte (même principe que le cahier) pour que le clavier et les lecteurs d'écran ne tombent pas derrière.
+4. **« Reprendre mon travail »** : sans date de modification enregistrée, on ne peut pas trier par récence réelle. Choix du lot 1 : séquence de la séance courante d'abord, puis séquences les plus récemment créées. Ajouter une date de modification serait un changement de données : **à valider** (voir §5).
+
+## 3. Navigation cible (proposition, lot 2)
+
+Six entrées : **Accueil · Préparer mes cours · Cahiers élèves · Mes ressources · Mon suivi pédagogique · Documents et sauvegardes**.
+
+Répartition des commandes actuelles :
+
+| Espace | Commandes reprises |
+|---|---|
+| Préparer mes cours | Nouvelle séquence / séance, dupliquer, copier pour une autre classe, renuméroter, monter / descendre, importer une séquence IA, fiche de séance / séquence / cahier complet / fiche élève, Word, PDF, mode classe, trame seule |
+| Cahiers élèves | Cahier modèle de l'élève (créer, importer depuis une séquence, banque, export) |
+| Mes ressources | Banque d'exercices, banque d'obstacles, bibliothèque de modèles, enregistrer comme modèle |
+| Mon suivi pédagogique | Progression annuelle, calendrier, cahier de textes, suivi des compétences, couverture du B.O. |
+| Documents et sauvegardes | Importer, exporter (.zip), partager séance / séquence (.json), stockage et sauvegardes, dossier automatique, mode sombre, aide |
+
+Boutons contextuels : n'afficher que les actions de l'élément actif (séquence, séance, cahier). Menus historiques conservés en mode avancé (lot 3) pour ne pas perdre les habitudes.
+
+## 4. Lots
+
+| Lot | État | Contenu |
+|---|---|---|
+| 0 | fait | ce document |
+| 1 | **fait** | page d'accueil (`accueil.js`) : cinq espaces, accès rapides, reprise, indicateur de sauvegarde, paramètres, aide, recherche Ctrl+K, responsive |
+| 2 à 8 | à faire | navigation, mode débutant / avancé, tutoriel, assistant, liaisons, bibliothèque, publication |
+
+### Lot 1 : comportement
+
+- Affichée à l'ouverture ; bouton « 🏠 Accueil » dans la barre de menus pour y revenir ; `index.html#editeur` ouvre directement l'éditeur.
+- **Aucune donnée propre** : tout est lu dans `db` ; chaque bouton appelle une fonction existante (`addSeq`, `addSeance`, `bankOpen`, `modelsOpen`, `calOpen`, `storPanel`, `exportBackup`, `CAH.open`, `cmdk`…).
+- Espaces 3, 4 et 5 ouvrent une courte liste d'outils (une seule fenêtre, pas de sous-menu).
+- Jamais imprimée (`#home` masquée à l'impression).
+
+## 5. Points à valider avant le lot suivant
+
+1. Ordre de « Reprendre mon travail » : acceptable sans date de modification, ou ajouter un champ facultatif `maj` aux séquences (écrit à chaque modification, tolérant pour les anciennes fiches) ?
+2. Lot 2 : la navigation latérale remplace-t-elle la barre de menus, ou la barre reste-t-elle en mode avancé ?
+3. Corriger dès maintenant les deux tests déjà en échec (lot H : suppression de `.patch/` et du ZIP, ajout de `.github/workflows/tests.yml`) ?
