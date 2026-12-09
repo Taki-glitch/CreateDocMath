@@ -116,3 +116,13 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - Reprise : l'accueil affiche « Reprendre l'assistant (étape n sur 6) » tant qu'il n'est pas terminé. Sortir vers un modèle, un import, l'aperçu, le B.O. ou le cahier conserve l'étape.
 - Limites : les étapes « modèle », « import » et « B.O. » quittent l'assistant (l'outil existant s'ouvre) ; le cahier n'est pas créé automatiquement (l'assistant indique le bouton à utiliser).
 - Tests : 2 nouveaux (parcours complet, Échap, reprise, clavier, création réelle ; données existantes intactes, téléphone sans débordement, recommencer).
+
+## 13. Phase 4 — éditeur de préparation plus lisible (v31)
+
+- **Sept sections** (mêmes champs, mêmes identifiants, mêmes données ; seul l'ordre change) : 1 Informations générales · 2 Programme et objectifs · 3 Préparation pédagogique · 4 Déroulement · 5 Activité et trace écrite · 6 Analyse et différenciation · 7 Documents et illustrations. Chaque section se replie. Le multi-agenda et la banque d'obstacles restent dans la section 6, la synthèse de la fiche séquence dans la 7 ; la saisie des images passe de l'analyse à la section 7.
+- **Mode simple** : les sections 1, 4, 5 et 7 (images) restent visibles ; dans les sections 2 et 3 seuls objectifs et prérequis restent ; la section 6 et les champs avancés sont masqués (voir §11).
+- **Aide contextuelle** : phrases courtes sous les champs complexes (objectifs, prérequis, activité, trace écrite, difficultés, aides, travail personnel, B.O.) et sous « Déroulement » et « Analyse ». Facultative : menu `⋯ Plus` → « Aide sous les champs » (réglage local `cdm3_aide`).
+- **Barre de contexte** en haut du formulaire (reste visible au défilement) : séquence › séance actives, badge d'état (À préparer / Prête / Faite en classe), « Séance 2 sur 4 · 1 prête ou faite », document affiché dans l'aperçu.
+- **Actions contextuelles** dans cette barre, qui réutilisent les commandes existantes : Dupliquer, Modèle (enregistrer comme modèle), Exporter (cette séance, .json), Fiche élève, Supprimer. Masquée quand il n'y a aucune séquence.
+- Aucun champ de données ajouté, aucune migration. L'identifiant `#cbar` du mode classe n'est pas réutilisé (la barre s'appelle `#ctxbar`).
+- Tests : 2 nouveaux (sections, champs conservés, repli, aide, barre, actions ; mode simple, téléphone, barre fixe).

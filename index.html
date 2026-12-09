@@ -93,6 +93,11 @@ textarea{resize:vertical}
 #side,#formw,#pw{scroll-behavior:smooth}
 body.noside{grid-template-columns:minmax(340px,1fr) minmax(420px,1.15fr)}body.noside #side{display:none}
 /* mode simple : les sections avancées sont seulement masquées (jamais supprimées ni vidées) */
+.hp{display:block;font-weight:400;font-size:12px;line-height:1.3;color:#5b6b7a;margin:1px 0 3px}.hp.hpb{margin:6px 0 8px}body.noaide .hp{display:none}body.dark .hp{color:#9db0c2}
+#ctxbar{position:sticky;top:-12px;z-index:6;margin:-12px -14px 10px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;font-size:14px}
+#ctxbar[hidden]{display:none}body.noseq #ctxbar{display:none}body.dark #ctxbar{background:#17222c}
+.cb-i small{display:block;color:#5b6b7a;font-size:12px}body.dark .cb-i small{color:#9db0c2}.cb-a .dng{color:var(--warn)}@media(max-width:1000px){.cb-a .btn{min-height:40px}}.cb-a{display:flex;flex-wrap:wrap;gap:4px}.cb-a .btn{padding:3px 6px;font-size:12px}
+.cb-s{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#e6eaee;color:#1f2a37}.cb-s.st-prete{background:#fdeeb8}.cb-s.st-faite{background:#cfe9d9}body.dark .cb-s{color:#1f2a37}
 .adv-hint{display:none}
 body.mode-simple .adv{display:none!important}
 body.mode-simple .adv-hint{display:block;margin:14px 0;padding:10px 12px;background:#fff;border:1px dashed var(--line);border-radius:8px;font-size:14px}
@@ -264,7 +269,7 @@ body.dark #home .h-c:not(.pri),body.dark #home .h-r,body.dark #home .h-state,bod
   <hr><div class="mh" role="presentation">Documents et sauvegardes</div><button role="menuitem" data-a="imp">📂 Importer (sauvegarde .zip ou .json)…</button><button role="menuitem" data-a="aiimp" title="Fichier .json produit par NotebookLM / Gemini : aperçu puis création d’une nouvelle séquence">🤖 Importer une séquence depuis une IA (.json)…</button><button role="menuitem" data-a="exp">💾 Exporter une sauvegarde (.zip)</button>
   <button role="menuitem" data-a="exps" title="Une seule séance, à partager avec un collègue">📤 Partager cette séance (.json)</button><button role="menuitem" data-a="expq" title="Fichier à partager avec un collègue">📤 Partager cette séquence (.json)</button><button role="menuitem" data-a="stor" title="État du stockage, sauvegardes, import, copies de sécurité">🛟 Stockage et sauvegardes…</button>
   <div id="fsbox"><button role="menuitem" data-a="fspick" title="Chrome / Edge : copie automatique dans un dossier de votre choix">📁 Dossier de sauvegarde automatique…</button><div id="fsst" style="font-size:11px;color:#5b6b7a;padding:0 12px 4px"></div></div>
-  <hr><button role="menuitem" data-a="mode" id="modeb" title="Simple : l’essentiel. Avancé : toutes les sections. Aucune donnée n’est modifiée.">🎚 Mode : Simple</button><label><input type="checkbox" id="short">Trame seule (sans analyse didactique)</label>
+  <hr><button role="menuitem" data-a="aide" id="aideb">💬 Aide sous les champs : affichée</button><button role="menuitem" data-a="mode" id="modeb" title="Simple : l’essentiel. Avancé : toutes les sections. Aucune donnée n’est modifiée.">🎚 Mode : Simple</button><label><input type="checkbox" id="short">Trame seule (sans analyse didactique)</label>
   <hr class="msm"><div class="mh msm" role="presentation">Vue</div><button class="msm" role="menuitem" data-a="vback">📄 Fiche de séance</button><button class="msm" role="menuitem" data-a="seq">📋 Fiche séquence</button><button class="msm" role="menuitem" data-a="all">📑 Cahier complet de la séquence</button><button class="msm" role="menuitem" data-a="eleve">🎒 Fiche élève</button>
   <hr class="msm"><button class="msm" role="menuitem" data-a="docx">📝 Exporter en Word</button><button class="msm" role="menuitem" data-a="print">🖨️ Imprimer / enregistrer en PDF</button><button class="msm" role="menuitem" data-a="hundo">↶ Annuler</button><button class="msm" role="menuitem" data-a="hredo">↷ Rétablir</button><button class="msm" role="menuitem" data-a="dark">🌙 Mode sombre</button><button class="msm" role="menuitem" data-a="help">? Raccourcis et aide</button></div></div>
  <span class="gap"></span>
@@ -279,7 +284,7 @@ body.dark #home .h-c:not(.pri),body.dark #home .h-r,body.dark #home .h-state,bod
   <input type="file" id="impf" accept=".json,.zip" hidden><input type="file" id="aif" accept=".json,application/json" hidden>
   <div id="gauge"></div><div id="st" role="status" aria-live="polite"></div>
 </div>
-<div id="formw"><div id="noseq" hidden><h2>Aucune séquence pour le moment</h2><p>Une <b>séquence</b> regroupe les séances d’un chapitre. Commencez par en créer une, ou reprenez un travail existant.</p><p><button class="btn" data-a="newq">＋ Créer une séquence</button> <button class="btn" data-a="imp">📂 Importer un fichier ou une sauvegarde</button> <button class="btn" data-a="aiimp">🤖 Importer une séquence IA</button> <button class="btn" data-a="models">★ Partir d’un modèle</button></p><p><small>Rien n’est créé tant que vous ne le demandez pas.</small></p></div><div id="kb"></div><div id="form"></div></div>
+<div id="formw"><div id="noseq" hidden><h2>Aucune séquence pour le moment</h2><p>Une <b>séquence</b> regroupe les séances d’un chapitre. Commencez par en créer une, ou reprenez un travail existant.</p><p><button class="btn" data-a="newq">＋ Créer une séquence</button> <button class="btn" data-a="imp">📂 Importer un fichier ou une sauvegarde</button> <button class="btn" data-a="aiimp">🤖 Importer une séquence IA</button> <button class="btn" data-a="models">★ Partir d’un modèle</button></p><p><small>Rien n’est créé tant que vous ne le demandez pas.</small></p></div><div id="ctxbar" hidden></div><div id="kb"></div><div id="form"></div></div>
 <div id="pw"><div id="ctx"><div id="eopts" hidden><label><input type="checkbox" data-e="a">Activité</label><label><input type="checkbox" data-e="t">Trace écrite</label><label><input type="checkbox" data-e="c">Masquer les corrections</label><label><input type="checkbox" data-e="n">Ligne Nom / Prénom / Date</label><label><input type="checkbox" data-e="l">Lignes de réponse sous l’activité</label><label><input type="checkbox" data-e="d">2 par feuille (A5 · A4 paysage)</label><label><input type="checkbox" data-e="g">Texte agrandi (fiche adaptée)</label></div><div id="topts" hidden><label><input type="checkbox" data-t="all">Toutes les séquences</label><label><input type="checkbox" data-t="only">Séances datées seulement</label><u data-a="copytxt" style="cursor:pointer;color:#0f5e73" role="button" tabindex="0">📋 copier le tableau</u></div><div id="copts" hidden><label>Du <input type="date" data-cpo="from"></label><label>Au <input type="date" data-cpo="to"></label><label>Classe <select data-cpo="classe"></select></label><button class="btn" data-a="compcsv">⬇ Exporter en CSV</button></div></div><div id="vb" hidden></div><div id="prev"></div></div>
 
 <script defer src="vendor/docx.iife.js"></script>
@@ -805,38 +810,57 @@ function modeInit(){let v=null;try{v=localStorage.getItem('cdm3_mode')}catch(e){
  MODE=v;modeApply()}
 function setMode(m){MODE=m==='simple'?'simple':'avance';try{localStorage.setItem('cdm3_mode',MODE)}catch(e){}modeApply();try{toast(MODE==='simple'?'Mode simple : sections avancées masquées (rien n’est supprimé).':'Mode avancé : toutes les sections sont affichées.')}catch(e){}}
 const modeGet=()=>MODE;
+/* aide contextuelle : phrases courtes et facultatives (« 💬 Aide sous les champs » dans le menu Plus) */
+const HELP_S={objectifs:'Ce que les élèves doivent apprendre à la fin de la séance.',prereq:'Ce que les élèves doivent déjà savoir pour réussir cette séance.',travail:'Ce qui est demandé aux élèves à la maison.',activite:'L’énoncé ou les questions posées aux élèves, avec leurs corrections.',trace:'Ce que les élèves doivent retenir et copier dans leur cahier.',difficultes:'Ce qui risque de poser problème aux élèves.',aides:'Ce que vous prévoyez pour aider les élèves en difficulté.'},
+ HELP_Q={bo:'Ce que le programme officiel demande de traiter.',capacites:'Ce que les élèves doivent savoir faire.'},
+ HELP_D={'4':'Décrivez les différentes étapes de votre séance, avec leur durée et les actions des élèves.','6':'Anticipez les difficultés et les obstacles possibles dans les apprentissages.'};
+function tagHelp(){const f=$('form'),mk=x=>{const e=document.createElement('small');e.className='hp';e.textContent=x;return e};
+ f.querySelectorAll('[data-s],[data-q]').forEach(i=>{const x=i.dataset.s?HELP_S[i.dataset.s]:HELP_Q[i.dataset.q],l=i.closest('label');if(x&&l&&!l.querySelector('.hp'))l.insertBefore(mk(x),i)});
+ f.querySelectorAll(':scope>details>summary').forEach(s=>{const n=(s.textContent.match(/^(\d)\./)||[])[1],x=HELP_D[n];if(x){const p=mk(x);p.classList.add('hpb');s.after(p)}})}
+function aideApply(on){document.body.classList.toggle('noaide',!on);const b=$('aideb');if(b)b.textContent='💬 Aide sous les champs : '+(on?'affichée':'masquée')}
+/* barre de contexte : séquence et séance actives, avancement, état, document affiché, actions utiles */
+function cbarUpdate(){const e=$('ctxbar');if(!e)return;const s=S(),q=Q();if(!s||!q){e.hidden=true;e.innerHTML='';return}
+ const all=db.seances.filter(x=>x.seq===q.id).sort((a,b)=>(+a.numero||0)-(+b.numero||0)),i=all.findIndex(x=>x.id===s.id)+1,k=all.filter(x=>x.statut==='prete'||x.statut==='faite').length,
+  st={'':'À préparer',prete:'Prête',faite:'Faite en classe'}[s.statut||'']||'À préparer',
+  V={'':'Fiche de séance',seq:'Fiche séquence',all:'Cahier complet',eleve:'Fiche élève',texte:'Cahier de textes',annee:'Progression annuelle',comp:'Suivi des compétences',cov:'Couverture du B.O.'};
+ e.hidden=false;e.innerHTML='<div class="cb-i"><b>'+esc(q.nom||'(sans nom)')+'</b> › S'+esc(s.numero)+' – '+esc(s.nom||'(sans nom)')+' <span class="cb-s st-'+(s.statut||'a')+'">'+st+'</span><small>Séance '+i+' sur '+all.length+' · '+k+' prête'+(k>1?'s':'')+' ou faite'+(k>1?'s':'')+' · Aperçu : '+esc(V[bv]||'Document')+'</small></div>'
+  +'<div class="cb-a" role="group" aria-label="Actions sur cette séance"><button type="button" class="btn" data-a="dup">⧉ Dupliquer</button><button type="button" class="btn" data-a="savemodel">★ Modèle</button><button type="button" class="btn" data-a="exps">📤 Exporter</button><button type="button" class="btn" data-a="eleve">🎒 Fiche élève</button><button type="button" class="btn dng" data-a="dels">🗑 Supprimer</button></div>'}
 function tagAdv(){const f=$('form'),Q_=['boRef','bo','capacites','cadre','reco'],S_=['tice','objFin','activiteTitre','difficultes','supp','aides','compTexte','choixTravail','evalBilan','choixProbleme','introS','coursS','entrS','remLabel','rem'].concat(MA.map(m=>m[0]));
  f.querySelectorAll('[data-q],[data-s]').forEach(i=>{if(Q_.includes(i.dataset.q)||S_.includes(i.dataset.s)){const l=i.closest('label');if(l)l.classList.add('adv')}});
  ['bop','covq','cpq','covs'].forEach(id=>{const e=$(id);if(e){e.classList.add('adv');const p=e.previousElementSibling;if(p&&p.tagName==='B')p.classList.add('adv')}});
- f.querySelectorAll('details').forEach(d=>{const s=((d.querySelector('summary')||{}).textContent||'');if(d.id==='mad'||/^Analyse didactique|^Fiche séquence/.test(s))d.classList.add('adv')});
+ f.querySelectorAll('details').forEach(d=>{const s=((d.querySelector('summary')||{}).textContent||'');if(d.id==='mad'||/^6\. Analyse|^Fiche séquence/.test(s))d.classList.add('adv')});
+ tagHelp();
  const bl=$('dbil');if(bl)bl.classList.add('adv');
  const h=document.createElement('div');h.className='adv-hint';h.innerHTML='<b>Mode simple.</b> Les sections avancées (programme officiel, analyse didactique, compétences, différenciation, multi-agenda…) sont masquées, pas supprimées. <button class="btn" type="button" data-a="mode">Passer en mode avancé</button>';f.append(h)}
 function build(){
  $('kb').innerHTML='<span>Formules :</span>'+KB.map((k,i)=>`<button data-a="kb" data-i="${i}">${k[0]}</button>`).join('')+'<span style="margin-left:8px">Texte :</span><button data-a="md" data-m="b" title="Gras (Ctrl+B)"><b>G</b></button><button data-a="md" data-m="u" title="Souligné (Ctrl+U)"><u>S</u></button><button data-a="md" data-m="l" title="Puce">• puce</button><button data-a="md" data-m="h" title="Sous-titre">## titre</button><span style="margin-left:8px">Banque :</span><button data-a="bksel" title="Enregistrer le texte sélectionné dans la banque d’exercices">★ enregistrer</button><button data-a="bank" title="Ouvrir la banque d’exercices">📚 ouvrir</button>';
  $('form').innerHTML=`
- <details open><summary>Séquence et Bulletin Officiel (commun à toutes ses séances)</summary><div id="bop"></div>
+<details open><summary>1. Informations générales</summary>
   ${fld('q','nom','Nom de la séquence',0,'Statistiques')}${fld('q','niveau','Niveau',0,'3ème, 2de, 1re…')}${fld('q','classe','Classe',0,'3A, 3B, 2de4…')}
-  ${fld('q','boRef','Référence du B.O.',0,'B.O. du 22 janvier 2019')}
-  ${fld('q','bo','Contenus du B.O.',5)}${fld('q','capacites','Capacités attendues',5)}${fld('q','cadre','Cadre général et progression pédagogique (fiche séquence)',6)}${fld('q','reco','Recommandations pédagogiques et différenciation (facultatif)',4)}
-  <b>Couverture du B.O. : statut de chaque contenu</b><div id="covq"></div><b>Suivi des compétences de la séquence</b><div id="cpq"></div></details>
- <details open><summary>Séance</summary>
   <div class="g"><label>N° de séance<input type="number" min="1" data-s="numero"></label>
   <label>Date<input type="date" data-s="date"></label>
   <label>Durée (min)<input type="number" min="1" data-s="duree"></label></div>
-  ${fld('s','nom','Nom de la séance',0,'La place de la mairie')}<label>Type de séance<select data-s="type"><option value="">Apprentissage</option><option value="eval">Évaluation</option></select></label><label>État de préparation<select data-s="statut"><option value="">À préparer</option><option value="prete">Prête</option><option value="faite">Faite en classe</option></select></label>${fld('s','tags','Étiquettes (séparées par des virgules)',0,'Informatique, Rituel, DS, Co-intervention…')}<div id="tagsug"></div>
+  ${fld('s','nom','Nom de la séance',0,'La place de la mairie')}<label>Type de séance<select data-s="type"><option value="">Apprentissage</option><option value="eval">Évaluation</option></select></label><label>État de préparation<select data-s="statut"><option value="">À préparer</option><option value="prete">Prête</option><option value="faite">Faite en classe</option></select></label>${fld('s','tags','Étiquettes (séparées par des virgules)',0,'Informatique, Rituel, DS, Co-intervention…')}<div id="tagsug"></div></details>
+ <details open><summary>2. Programme et objectifs</summary>
   ${fld('s','objectifs','Objectif(s) de la séance',3)}
-  ${fld('s','prereq','Pré-requis (connaissances, compétences)',4)}
-  ${fld('s','tice','Pré-requis TICE',3,'Calculatrice, tableur, GeoGebra, Python…')}
+  <div id="bop"></div>
+  ${fld('q','boRef','Référence du B.O.',0,'B.O. du 22 janvier 2019')}
+  ${fld('q','bo','Contenus du B.O.',5)}${fld('q','capacites','Capacités attendues',5)}${fld('q','cadre','Cadre général et progression pédagogique (fiche séquence)',6)}${fld('q','reco','Recommandations pédagogiques et différenciation (facultatif)',4)}
+  <b>Couverture du B.O. : statut de chaque contenu</b><div id="covq"></div><b>Suivi des compétences de la séquence</b><div id="cpq"></div>
   <b>Contenus du B.O. travaillés dans cette séance</b><div id="covs"></div></details>
- <details open><summary>Déroulement envisagé</summary>
+ <details open><summary>3. Préparation pédagogique</summary>
+  ${fld('s','prereq','Pré-requis (connaissances, compétences)',4)}
+  ${fld('s','tice','Pré-requis TICE',3,'Calculatrice, tableur, GeoGebra, Python…')}</details>
+ <details open><summary>4. Déroulement</summary>
   <div id="ph"></div>
   <select id="tpl" aria-label="Ajouter une phase"><option value="">+ Ajouter une phase…</option>${Object.keys(TPL).map(k=>`<option>${k}</option>`).join('')}<option value="_">Phase vide</option></select>
   <p>Durée totale : <span id="tot"></span></p>
   ${fld('s','travail','Travail personnel donné (ligne du tableau)',3,'Exercice 7 pour le mardi 15 novembre…')}
-  ${fld('s','objFin','Objectifs de fin de séance',3)}${fld('s','activiteTitre','Titre du focus sur l’activité',0,'Focus sur l’activité de découverte : « … »')}${fld('s','activite','Focus sur l’activité (énoncé, questions, corrections)',6)}${fld('s','trace','Contenu de la trace écrite (bilan à retenir)',6)}<b>Impression : saut de page avant…</b><div class="cc"><label><input type="checkbox" data-s="sautActivite">le focus sur l’activité</label><label><input type="checkbox" data-s="sautTrace">la trace écrite</label><label><input type="checkbox" data-s="sautAnalyse">l’analyse didactique</label></div></details>
- <details open><summary>Analyse didactique</summary>
+  ${fld('s','objFin','Objectifs de fin de séance',3)}</details>
+ <details open><summary>5. Activité et trace écrite</summary>
+  ${fld('s','activiteTitre','Titre du focus sur l’activité',0,'Focus sur l’activité de découverte : « … »')}${fld('s','activite','Focus sur l’activité (énoncé, questions, corrections)',6)}${fld('s','trace','Contenu de la trace écrite (bilan à retenir)',6)}<b>Impression : saut de page avant…</b><div class="cc"><label><input type="checkbox" data-s="sautActivite">le focus sur l’activité</label><label><input type="checkbox" data-s="sautTrace">la trace écrite</label><label><input type="checkbox" data-s="sautAnalyse">l’analyse didactique</label></div></details>
+ <details open><summary>6. Analyse et différenciation</summary>
   ${fld('s','choixProbleme','Choix pédagogiques et didactiques sur le problème proposé',6)}
-  <label>Énoncé / documents (images)<input type="file" id="imgf" accept="image/*"></label><div class="th" id="th"></div>
   <details id="dfd" class="bo"><summary>💡 Banque d’obstacles classiques (un clic pour ajouter)</summary><input id="dfs" placeholder="Rechercher : fraction, priorité, Thalès…" style="margin-bottom:6px"><select id="dft" aria-label="Thème des difficultés"></select><label style="display:flex;gap:6px;font-weight:400;margin:6px 0"><input type="checkbox" id="dfn" checked style="width:auto;margin:0">Adapter au niveau de la séquence</label><div id="dfl"></div></details>
   ${fld('s','difficultes','Difficultés potentielles rencontrées par les élèves',6)}
   ${fld('s','supp','Problème supplémentaire pour les élèves les plus rapides',4)}
@@ -845,14 +869,17 @@ function build(){
   ${fld('s','compTexte','Justification du lien avec les compétences',3)}
   <b>Compétences évaluées dans cette séance</b><div class="cc">${COMP.map(c=>`<label><input type="checkbox" data-ce="${c}">${c}</label>`).join('')}</div>
   ${fld('s','choixTravail','Choix didactiques concernant le travail personnel',4)}
-  ${fld('s','evalBilan','Évaluation et bilan de la séance (critères de réussite, observations)',3)}</details>
- <details id="mad"><summary>🧭 Multi-agenda de Bucheton (relecture, facultatif)</summary>
+  ${fld('s','evalBilan','Évaluation et bilan de la séance (critères de réussite, observations)',3)}
+  <details id="mad"><summary>🧭 Multi-agenda de Bucheton (relecture, facultatif)</summary>
   <p><small>Cinq lignes facultatives ; rien ne s’imprime si elles sont vides. Savoirs, pilotage et étayage sont déjà déduits de ce que vous avez rempli (voir « Contrôle de la fiche »). Dans le déroulement, chaque phase peut recevoir une posture d’étayage.</small></p>
-  ${MA.map(m=>fld('s',m[0],m[1],0,m[2])).join('')}</details>
- <details><summary>Fiche séquence : synthèse de cette séance</summary>
+  ${MA.map(m=>fld('s',m[0],m[1],0,m[2])).join('')}</details></details>
+ <details open><summary>7. Documents et illustrations</summary>
+  <label>Énoncé / documents (images)<input type="file" id="imgf" accept="image/*"></label><div class="th" id="th"></div>
+  <details><summary>Fiche séquence : synthèse de cette séance</summary>
   <button class="btn" type="button" data-a="autosyn" style="margin-bottom:8px">⚙ Remplir depuis les phases</button>
   ${fld('s','introS','Introduction (tableau de synthèse)',2)}${fld('s','coursS','Moment de cours (tableau de synthèse)',2)}${fld('s','entrS','Entraînement & tâche (tableau de synthèse)',2)}
-  ${fld('s','remLabel','Intitulé de la remarque',0,'Point de vigilance, Conseil d’animation, Posture de l’enseignant…')}${fld('s','rem','Remarque pédagogique (déroulé détaillé)',3)}</details>`;tagAdv()}
+  ${fld('s','remLabel','Intitulé de la remarque',0,'Point de vigilance, Conseil d’animation, Posture de l’enseignant…')}${fld('s','rem','Remarque pédagogique (déroulé détaillé)',3)}</details></details>
+`;tagAdv()}
 
 function fill(){const s=S(),q=Q();s.imgs=(s.imgs||[]).map(x=>typeof x==='string'?{u:x,w:100,a:'c'}:x);
  document.querySelectorAll('[data-s]').forEach(e=>e.type==='checkbox'?e.checked=!!s[e.dataset.s]:e.value=s[e.dataset.s]??'');
@@ -888,7 +915,7 @@ function check(){const s=S(),q=Q();if(!s)return;const tx=v=>(v||'').trim(),T=s.p
  if(!tx(q.bo+q.capacites))w.push('B.O. non renseigné pour la séquence');
  if(s.type!=='eval'&&!tx(s.difficultes))w.push('Difficultés anticipées non renseignées');
  $('chks').textContent='Contrôle de la fiche'+(w.length?' ('+w.length+' ⚠)':' ✓');$('chk').innerHTML=maChk(s)+(w.length?w.map(x=>'<div class="ck">⚠ '+esc(x)+(x.startsWith('Phases :')?' · <u data-a="fixdur" style="cursor:pointer" title="Durée de la séance = somme des phases">ajuster</u>':'')+'</div>').join(''):'<div class="ck ok">✓ Fiche complète</div>')}
-function crumb(){const e=$('crumb'),s=S(),q=Q();if(!e)return;e.textContent=s&&q?(q.nom||'(sans nom)')+' › S'+s.numero+(s.nom?' – '+s.nom:''):''}
+function crumb(){cbarUpdate();const e=$('crumb'),s=S(),q=Q();if(!e)return;e.textContent=s&&q?(q.nom||'(sans nom)')+' › S'+s.numero+(s.nom?' – '+s.nom:''):''}
 function list(){crumb();bilan();check();undoUI();tagUI();tplUI();
  const lv=$('lvf'),nl=q=>(q.niveau||'').trim()||'(sans niveau)',nv=uniq(db.seqs.map(nl));
  if(lv.dataset.k!==nv.join('|')){const f=lv.value;lv.dataset.k=nv.join('|');lv.innerHTML='<option value="">Tous les niveaux</option>'+nv.map(n=>'<option>'+esc(n)+'</option>').join('');lv.value=nv.includes(f)?f:''}
@@ -964,7 +991,7 @@ function ficheHTML(s,q){const A=!db.short;
  ${rows?`<table><colgroup><col style="width:16%"><col style="width:24%"><col style="width:38%"><col style="width:22%"></colgroup><thead><tr><th>Phase / Durée (${T} min)</th><th>Intitulé / Support</th><th>Description des activités des élèves</th><th>Modalités</th></tr></thead><tbody>${rows}</tbody></table>`:''}
  ${focus}${trace}${!A&&tx(s.supp)?blk('Problème supplémentaire pour les élèves les plus rapides',fmt(s.supp)):''}
  ${A&&an?H('Analyse didactique et commentaires sur chaque phase',s.sautAnalyse)+an:''}</td></tr></tbody></table>`}
-function preview(){const s=S(),q=Q();if(!s)return;eUI();
+function preview(){const s=S(),q=Q();if(!s)return;cbarUpdate();eUI();
  {const M={eleve:'Vue « Fiche élève » : l’analyse didactique n’est pas affichée.',seq:'Vue « Fiche séquence ».',all:'Vue « Cahier de séquence ».',texte:'Vue « Cahier de textes ».',annee:'Vue « Progression annuelle ».',cov:'Vue « Couverture du B.O. ».',comp:'Vue « Suivi des compétences ».'},
   msg=bv?M[bv]:db.short?'L’option « Trame seule » est cochée : l’analyse didactique est masquée.':'',
   act=bv?'<u data-a="vback">revenir à la fiche de séance</u>':'<u data-a="unshort">réafficher l’analyse didactique</u>';
@@ -1116,6 +1143,7 @@ const NEEDS_SEANCE=new Set('md shrink seq print eleve docx all up dn rm rmimg un
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,s=S();
  if(!s&&NEEDS_SEANCE.has(a)){try{toast('Créez d’abord une séquence.')}catch(x){}return}
  if(a==='mode'){setMode(MODE==='simple'?'avance':'simple');return}
+ if(a==='aide'){const on=document.body.classList.contains('noaide');try{localStorage.setItem('cdm3_aide',on?'1':'0')}catch(x){}aideApply(on);return}
  if(a==='news'&&!s){addSeq();show();return}
  if(a==='kb')ins(KB[i][1]);
  else if(a==='md')mdIns(b.dataset.m);
@@ -1705,7 +1733,7 @@ function a11y(){document.querySelectorAll('input,select,textarea,button,[role=bu
  const n=e.title||e.placeholder||(e.dataset.p&&A11M[e.dataset.p])||(e.dataset.f&&A11F[e.dataset.f])||(e.dataset.k&&'Type de programme');if(n)e.setAttribute('aria-label',n)})}
 let a11T=0;new MutationObserver(()=>{if(!a11T)a11T=setTimeout(()=>{a11T=0;a11y()},80)}).observe(document.body,{childList:true,subtree:true});
 
-async function boot(){await load();build();modeInit();show();boInit();dfInit();fsInit();$('boot').hidden=true;if(smallScr())mvGo('list');a11y();stAfterBoot();if(window.HOME)HOME.boot()}
+async function boot(){await load();build();modeInit();{let a='1';try{a=localStorage.getItem('cdm3_aide')||'1'}catch(e){}aideApply(a!=='0')}show();boInit();dfInit();fsInit();$('boot').hidden=true;if(smallScr())mvGo('list');a11y();stAfterBoot();if(window.HOME)HOME.boot()}
 boot();
 window.addEventListener('load',()=>{if(S())preview()});
 </script>

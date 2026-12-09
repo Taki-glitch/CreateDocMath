@@ -1507,6 +1507,48 @@ T('assistant phase 3 : données existantes intactes, téléphone sans débordeme
  await p.locator('#home [data-h="wizrestart"]').click();assert.ok((await p.locator('#wiz header b').innerText()).includes('étape 1 sur 6'));assert.strictEqual(await p.inputValue('#wz-nom'),'','recommencer : nouvelle séquence, rien d’écrasé');
  assert.strictEqual(await p.evaluate(()=>db.seqs.length),3,'recommencer ne supprime rien');
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('éditeur phase 4 : sept sections, tous les champs conservés, aide facultative, barre de contexte et actions',async()=>{
+ const c=await ctx({mode:'avance'}),p=await c.newPage();p.on('dialog',d=>d.type()==='prompt'?d.accept('Mon modèle test'):d.accept());await seed(p,legacyDb());await booted(p);
+ assert.deepStrictEqual(await p.locator('#form > details > summary').allInnerTexts(),['1. Informations générales','2. Programme et objectifs','3. Préparation pédagogique','4. Déroulement','5. Activité et trace écrite','6. Analyse et différenciation','7. Documents et illustrations']);
+ // aucun champ perdu
+ for(const s of ['numero','date','duree','nom','type','statut','tags','objectifs','prereq','tice','travail','objFin','activiteTitre','activite','trace','sautActivite','sautTrace','sautAnalyse','choixProbleme','difficultes','supp','aides','compTexte','choixTravail','evalBilan','maEta','introS','coursS','entrS','remLabel','rem'])assert.strictEqual(await p.locator('#form [data-s="'+s+'"]').count(),1,'champ séance : '+s);
+ for(const q of ['nom','niveau','classe','boRef','bo','capacites','cadre','reco'])assert.strictEqual(await p.locator('#form [data-q="'+q+'"]').count(),1,'champ séquence : '+q);
+ for(const id of ['bop','covq','cpq','covs','ph','tpl','tot','dfd','mad','imgf','th'])assert.strictEqual(await p.locator('#'+id).count(),1,'#'+id);
+ assert.ok(await p.locator('#form > details:nth-of-type(2) [data-s="objectifs"]').count()===1&&await p.locator('#form > details:nth-of-type(3) [data-s="prereq"]').count()===1&&await p.locator('#form > details:nth-of-type(5) [data-s="trace"]').count()===1&&await p.locator('#form > details:nth-of-type(7) #imgf').count()===1,'champs dans les bonnes sections');
+ // sections repliables
+ await p.locator('#form > details:nth-of-type(6) > summary').click();assert.ok(await p.locator('[data-s="difficultes"]').isHidden());await p.locator('#form > details:nth-of-type(6) > summary').click();assert.ok(await p.locator('[data-s="difficultes"]').isVisible());
+ // aide contextuelle courte et facultative
+ assert.ok((await p.locator('#form [data-s="objectifs"]').evaluate(e=>e.closest('label').innerText)).includes('Ce que les élèves doivent apprendre à la fin de la séance.'));
+ assert.ok((await p.locator('#form > details:nth-of-type(4)').innerText()).includes('Décrivez les différentes étapes de votre séance'));
+ assert.ok((await p.locator('#form > details:nth-of-type(6)').innerText()).includes('Anticipez les difficultés et les obstacles possibles'));
+ await p.locator('#mbar [data-menu="f"]').click();await p.locator('#aideb').click();assert.ok(await p.locator('#form .hp').first().isHidden(),'aide masquée');assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3_aide')),'0');
+ await p.reload();await booted(p);assert.ok(await p.locator('#form .hp').first().isHidden(),'choix mémorisé');
+ await p.locator('#mbar [data-menu="f"]').click();await p.locator('#aideb').click();assert.ok(await p.locator('#form .hp').first().isVisible());
+ // barre de contexte
+ const cb=()=>p.locator('#ctxbar').innerText();
+ let tx=await cb();assert.ok(/Thalès/.test(tx)&&/S\d/.test(tx)&&/Séance \d sur 2/.test(tx)&&/À préparer/.test(tx)&&/Fiche de séance/.test(tx),tx);
+ await p.selectOption('[data-s="statut"]','prete');await p.waitForFunction(()=>/Prête/.test(document.getElementById('ctxbar').innerText));assert.ok(/2 prêtes ou faites/.test(await cb()),'avancement mis à jour : '+await cb());
+ await p.locator('#vtabs .vt',{hasText:'Séquence'}).click();await p.waitForFunction(()=>/Fiche séquence/.test(document.getElementById('ctxbar').innerText));
+ await p.locator('#vtabs .vt',{hasText:'Séance'}).first().click();
+ // actions contextuelles = commandes existantes
+ const n0=await p.evaluate(()=>db.seances.length);
+ await p.locator('#ctxbar [data-a="dup"]').click();assert.strictEqual(await p.evaluate(()=>db.seances.length),n0+1);
+ await p.locator('#ctxbar [data-a="savemodel"]').click();await p.waitForFunction(()=>(db.models||[]).length>=1);
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#ctxbar [data-a="exps"]').click()]);{const j=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));assert.ok(j.seances.length===1&&j.seqs.length===1,'export d’une seule séance');}
+ await p.locator('#ctxbar [data-a="eleve"]').click();assert.strictEqual(await p.evaluate(()=>bv),'eleve');await p.waitForFunction(()=>/Fiche élève/.test(document.getElementById('ctxbar').innerText));
+ await p.locator('#ctxbar [data-a="dels"]').click();assert.strictEqual(await p.evaluate(()=>db.seances.length),n0);
+ // aucune barre sans séquence
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('éditeur phase 4 : mode simple, téléphone et barre fixe',async()=>{
+ const c=await ctx({mode:'simple',viewport:{width:390,height:800}}),p=await c.newPage();await seed(p,legacyDb());await booted(p);await p.evaluate(()=>mvGo('form'));
+ assert.ok(await p.locator('#form [data-s="objectifs"]').isVisible()&&await p.locator('#form [data-s="prereq"]').isVisible()&&await p.locator('#form [data-s="activite"]').isVisible()&&await p.locator('#form [data-s="trace"]').isVisible()&&await p.locator('#imgf').isVisible(),'essentiel + images visibles en simple');
+ assert.ok(await p.locator('#form [data-q="bo"]').isHidden()&&await p.locator('#form > details:nth-of-type(6)').isHidden()&&await p.locator('#form [data-s="tice"]').isHidden());
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'aucun débordement horizontal');
+ await p.evaluate(()=>{document.getElementById('formw').scrollTop=600});await p.waitForTimeout(150);
+ assert.ok(await p.evaluate(()=>{const b=document.getElementById('ctxbar').getBoundingClientRect(),f=document.getElementById('formw').getBoundingClientRect();return Math.abs(b.top-f.top)<3}),'la barre reste visible en haut pendant le défilement');
+ assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#ctxbar button')].every(b=>b.getBoundingClientRect().height>=30)));
+ await c.close();
+ const c2=await ctx({mode:'defaut'}),p2=await c2.newPage();await open(p2);await p2.waitForFunction(()=>document.getElementById('noseq')&&!document.getElementById('noseq').hidden);assert.ok(await p2.locator('#ctxbar').isHidden(),'pas de barre sans séquence');assert.deepStrictEqual(await c2.errs,[]);await c2.close()});
 T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune commande perdue',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
  assert.deepStrictEqual(await p.$$eval('#mbar [data-menu]',b=>b.map(x=>x.dataset.menu)),['q','s','f'],'trois menus au lieu de quatre');
  assert.ok(/Plus/.test(await p.getAttribute('#mbar [data-menu=f]','aria-label')));

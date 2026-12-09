@@ -311,3 +311,6 @@ Réglage « Mode d'utilisation » (menu Plus, Paramètres de l'accueil). Simple 
 
 ## Assistant de démarrage (phase 3, v30)
 Bouton « Assistant : préparer mon premier chapitre pas à pas » sur l'accueil : six étapes courtes, facultatives, reprenables. Voir `docs/REFONTE-UX.md` §12.
+
+## Éditeur en sept sections (phase 4, v31)
+Formulaire regroupé en sept sections repliables, aide courte facultative, barre de contexte (séquence/séance actives, état, avancement, document affiché) et actions rapides (dupliquer, modèle, exporter, fiche élève, supprimer). Voir `docs/REFONTE-UX.md` §13.

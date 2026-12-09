@@ -51,3 +51,5 @@ Règles : **ne rien casser, préserver les données, un lot = une pull request t
 - [x] Phase 2 : mode simple/avancé (v29). Prochaine : assistant de démarrage (phase 3).
 
 - [x] Phase 3 : assistant de démarrage (v30). Prochaine : simplification de l'éditeur (phase 4).
+
+- [x] Phase 4 : éditeur en sept sections, aide, barre de contexte (v31). Prochaine : cahier élève (phase 5).
