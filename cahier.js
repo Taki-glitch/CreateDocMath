@@ -294,7 +294,7 @@ async function impFile(f){try{if(!f)return;if(f.size>LIM.bytes)throw new Error('
   const nb=c=>c.chapitres.reduce((a,h)=>a+h.blocs.length,0),ex=new Set(S.list.map(x=>x.nom));
   const ok=await modal('Importer des cahiers','<p>'+L.length+' cahier(s) seront <b>ajoutés</b> (rien n’est remplacé) :</p><ul>'+L.map(c=>'<li><b>'+esc(c.nom)+'</b> : '+c.chapitres.length+' chapitre(s), '+nb(c)+' bloc(s)'+(ex.has(c.nom)?' <small>(un cahier de même nom existe déjà)</small>':'')+'</li>').join('')+'</ul>'+(W.length?'<p><b>Avertissements ('+W.length+')</b></p><ul>'+W.slice(0,8).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''),[['cancel','Annuler'],['go','Ajouter à mes cahiers','pri']],{esc:'cancel'});
   if(ok!=='go')return;L.forEach(c=>{reid(c);c.pub={statut:'brouillon',version:0};S.list.push(c);S.dirty.add(c.id)});S.cur=L[0].id;S.chap=(L[0].chapitres[0]||{}).id||null;S.ordDirty=true;hreset();sched();render();toast(L.length+' cahier(s) importé(s)')}
- catch(x){await info('Import impossible','<p>'+esc(errMsg(x))+'</p><p>Vos cahiers n’ont pas été modifiés.</p>')}}
+ catch(x){await info('Import impossible','<p><b>Ce fichier ne correspond pas au format attendu.</b></p><p>'+esc(errMsg(x))+'</p><p>Vos cahiers n’ont pas été modifiés. Vous pouvez vérifier le fichier et réessayer.</p>')}}
 /* ---------- sauvegarde / restauration générale (ZIP) : API utilisée par index.html ---------- */
 const canon=o=>Array.isArray(o)?'['+o.map(canon).join(',')+']':isO(o)?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}':JSON.stringify(o);
 const imgsIn=c=>{const L=[];c.chapitres.forEach(h=>h.blocs.forEach(b=>{b.imgs.forEach(m=>L.push(m.u));b.items.forEach(x=>x.imgs.forEach(m=>L.push(m.u)))}));return L};

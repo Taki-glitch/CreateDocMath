@@ -1347,7 +1347,7 @@ T('accueil lot 1 : affichée au démarrage, cinq espaces, accès rapides, repris
  await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="suivi"]').first().click();await p.waitForSelector('.mdb .hub-i');
  for(const s of ['Progression annuelle','Calendrier','Cahier de textes','Suivi des compétences','Couverture du B.O.'])assert.ok((await p.locator('.mdb').innerText()).includes(s),s);
  await p.locator('.hub-i',{hasText:'Cahier de textes'}).click();await p.waitForFunction(()=>bv==='texte'&&document.getElementById('home').hidden);
- await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="res"]').first().click();await p.locator('.hub-i',{hasText:'Banque d’exercices'}).click();await p.waitForSelector('#bk');
+ await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="res"]').first().click();await p.locator('.res-c',{hasText:'Exercices'}).click();await p.waitForSelector('#bk');
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 
 T('accueil lot 1 : séquence vierge = message d’accueil, ouverture directe possible, clavier, mode sombre, impression',async()=>{const c=await ctx({home:true}),p=await c.newPage();await open(p);await p.waitForSelector('#home:not([hidden])');
@@ -1459,7 +1459,7 @@ T('mode simple / avancé : choix par défaut, sections masquées sans rien suppr
  // bascule depuis l'accueil (Paramètres) et « Banque d'obstacles » depuis l'accueil → passe en avancé
  await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="params"]').first().click();await p.locator('.hub-i',{hasText:'Mode d’utilisation'}).click();
  assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3_mode')),'avance');
- assert.ok(await p.locator('#home').isVisible(),'l’accueil reste ouvert après le changement de mode');await p.evaluate(()=>setMode('simple'));await p.locator('#home [data-hub="res"]').first().click();await p.locator('.hub-i',{hasText:'Banque d’obstacles'}).click();
+ assert.ok(await p.locator('#home').isVisible(),'l’accueil reste ouvert après le changement de mode');await p.evaluate(()=>setMode('simple'));await p.locator('#home [data-hub="res"]').first().click();await p.locator('.res-c',{hasText:'Obstacles'}).click();
  await p.waitForFunction(()=>modeGet()==='avance');assert.ok(await p.locator('#dfd').isVisible());
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 T('assistant phase 3 : démarrage, six étapes, retour, passer, abandon, reprise, création réelle, données existantes intactes',async()=>{
@@ -1596,6 +1596,29 @@ T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune
  // l'accueil reste joignable et le menu Plus se ferme après une action
  await p.click('#mbar [data-menu=f]');await p.click('#mbar .mp:not([hidden]) [data-a=texte]');assert.strictEqual(await p.evaluate(()=>bv),'texte');await p.waitForFunction(()=>!document.querySelector('#mbar .mp:not([hidden])'),null,{timeout:3000});
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
+
+T('phase 6 : hub « Mes ressources » — 5 catégories, descriptions, recherche commune, ouverture filtrée de la banque',async()=>{const c=await ctx(),p=await c.newPage();await booted(p);
+ await p.evaluate(()=>{db.bank=[{id:'b1',titre:'Additionner des fractions',type:'exercice',enonce:'Calculer $1/2+1/3$',niveau:'5e'},{id:'b2',titre:'Découverte des fractions',type:'decouverte',enonce:'Partager une pizza',niveau:'5e'},{id:'b3',titre:'Pythagore flash',type:'flash',enonce:'x',niveau:'4e'}];db.models=[{label:'Trame fraction',s:{}}]});
+ await p.evaluate(()=>document.querySelector('[data-a="res"]').click());
+ let t=await modalText(p);for(const w of ['Exercices','Activités','Obstacles','Modèles','Documents personnels','Comment l’utiliser'])assert.ok(t.includes(w),w+' absent : '+t.slice(0,300));
+ await p.fill('#resq','fraction');await p.waitForTimeout(100);t=await modalText(p);assert.ok(/Additionner des fractions/.test(t)&&/Découverte des fractions/.test(t)&&/Trame fraction/.test(t)&&/Addition de fractions/.test(t),'recherche commune : '+t.slice(0,400));assert.ok(!/Pythagore flash/.test(t));
+ await p.fill('#resq','zzzqq');await p.waitForTimeout(100);assert.ok(/Aucune ressource ne correspond/.test(await modalText(p)));
+ await p.fill('#resq','');await p.waitForTimeout(100);await p.locator('.res-c[data-k="act"]').click();await p.waitForSelector('#bk');
+ assert.strictEqual(await p.$eval('#bk [data-bs="c"]',e=>e.value),'act');assert.strictEqual(await p.locator('#bk .bkit').count(),1,'seules les activités');
+ await p.selectOption('#bk [data-bs="c"]','ex');await p.waitForTimeout(100);assert.strictEqual(await p.locator('#bk .bkit').count(),2);
+ await p.evaluate(()=>bankClose());await p.evaluate(()=>{window.ACT_RES={hide(){}};RES.open()});await p.fill('#resq','Pythagore');await p.waitForTimeout(100);await p.locator('#resb [data-k="bk:b3"]').click();await p.waitForSelector('#bk');assert.ok(/Pythagore flash/.test(await p.$eval('#bk',e=>e.innerText)));
+ assert.deepStrictEqual(await p.evaluate(()=>db.bank.length),3);assert.deepStrictEqual(c.errs,[]);await c.close()});
+
+T('phase 6 : import IA guidé en 7 étapes, aucune écriture avant validation, erreurs compréhensibles',async()=>{const c=await ctx(),p=await c.newPage();await booted(p);
+ const n0=await p.evaluate(()=>[db.seqs.length,db.seances.length].join());
+ let t=await aiPreview(p,aiSeq(2));for(let i=1;i<=7;i++)assert.ok(new RegExp('Étape '+i+' sur 7').test(t),'étape '+i);
+ for(const w of ['Fichier choisi','Format vérifié','Aperçu de la séquence','Séances détectées (2)','Informations manquantes','Données non reconnues','Validation','Rien n’est encore importé','Importer comme nouvelle séquence'])assert.ok(t.includes(w),w);
+ assert.strictEqual(await p.evaluate(()=>[db.seqs.length,db.seances.length].join()),n0,'rien écrit avant validation');await clickBtn(p,'Annuler');await modalDone(p);assert.strictEqual(await p.evaluate(()=>[db.seqs.length,db.seances.length].join()),n0);
+ t=await aiPreview(p,{format:'createdocmath-ai-sequence',version:'1.0',sequence:{titre:'Trous'},seances:[{titre:'Vide'}]});assert.ok(/Informations manquantes/.test(t)&&/Vide : /.test(t),t.slice(0,600));await clickBtn(p,'Annuler');await modalDone(p);
+ for(const [o,nm] of [['{"seqs":3}','a.json'],['pas du json','b.json'],[{format:'autre'},'c.json']]){t=await aiPreview(p,o,nm);assert.ok(/Ce fichier ne correspond pas au format attendu\./.test(t)&&/n’ont pas été modifiées/.test(t)&&/vérifier le fichier et réessayer/.test(t),t);await clickBtn(p,'Fermer');await modalDone(p)}
+ assert.strictEqual(await p.evaluate(()=>[db.seqs.length,db.seances.length].join()),n0);
+ const r=await aiRun(p,aiSeq(1));assert.ok(/Séquence importée/.test(r.done));assert.strictEqual(await p.evaluate(()=>db.seqs.length),+n0.split(',')[0]+1);
+ assert.deepStrictEqual(c.errs,[]);await c.close()});
 
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));BASE='http://localhost:'+srv.address().port;browser=await chromium.launch();
  let fail=0;const only=process.argv[2];for(const t of results){if(only&&!t.name.includes(only))continue;const t0=Date.now();try{await Promise.race([t.fn(),new Promise((_,j)=>setTimeout(()=>j(new Error('délai dépassé (90 s)')),90000))]);console.log('  ✓',t.name,'('+(Date.now()-t0)+' ms)')}catch(e){fail++;console.log('  ✗',t.name,'\n     ',String(e.message).split('\n').slice(0,6).join('\n      '))}}

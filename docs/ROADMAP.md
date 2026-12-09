@@ -55,3 +55,4 @@ Règles : **ne rien casser, préserver les données, un lot = une pull request t
 - [x] Phase 4 : éditeur en sept sections, aide, barre de contexte (v31). Prochaine : cahier élève (phase 5).
 
 - [x] Phase 5 : cahier élève (v32). Prochaine : ressources et import IA (phase 6).
+- [x] Phase 6 : ressources et import IA guidé (v33). Prochaine : design, mobile, accessibilité (phase 7).

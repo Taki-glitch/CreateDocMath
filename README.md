@@ -228,6 +228,7 @@ Grille de relecture inspirée du multi-agenda de préoccupations de Dominique Bu
 | `.github/workflows/tests.yml`, `docs/TESTS.md` | Intégration continue et guide des tests |
 | `vendor/` | KaTeX 0.16.45, JSZip 3.10.1 et docx 9.6.1 (tous MIT) embarqués, avec leurs licences |
 | `tests/` | Tests Playwright (`node tests/run.js`) |
+| `ressources.js` | Hub « Mes ressources » (phase 6) |
 | `accueil.js`, `docs/REFONTE-UX.md` | Page d'accueil et plan de la refonte de l'interface |
 | `cahier.js`, `cahier-liaison.js`, `docs/CAHIER-ELEVE.md` | Module « Cahier de l'élève » (+ liaison avec séquences et banque, chargée à la demande) et son architecture |
 | `docs/IMPORT-IA.md`, `docs/exemple-sequence-ia.json`, `docs/prompt-notebooklm.txt` | Import d'une séquence produite par une IA : format, exemple, prompt NotebookLM |
@@ -314,6 +315,12 @@ Bouton « Assistant : préparer mon premier chapitre pas à pas » sur l'accueil
 
 ## Éditeur en sept sections (phase 4, v31)
 Formulaire regroupé en sept sections repliables, aide courte facultative, barre de contexte (séquence/séance actives, état, avancement, document affiché) et actions rapides (dupliquer, modèle, exporter, fiche élève, supprimer). Voir `docs/REFONTE-UX.md` §13.
+
+## Ressources et import IA (phase 6, v33)
+- **Mes ressources** (Accueil ▸ « Mes ressources », ou menu Mes outils) : cinq catégories (Exercices, Activités, Obstacles, Modèles, Documents personnels), chacune avec sa description et « Comment l'utiliser », et une recherche commune. La banque d'exercices s'ouvre filtrée par catégorie (nouveau filtre « Catégorie »). Code : `ressources.js` (aucune donnée stockée).
+- **Import IA guidé** : l'aperçu présente sept étapes numérotées (fichier, format, séquence, séances détectées, informations manquantes, données non reconnues, validation). Rien n'est écrit avant « Importer comme nouvelle séquence » ; une séquence existante n'est jamais remplacée.
+- **Erreurs d'import** : message unique et compréhensible (« Ce fichier ne correspond pas au format attendu… Vos données existantes n'ont pas été modifiées. Vous pouvez vérifier le fichier et réessayer. ») pour l'import de sauvegarde, d'IA, de banque et de cahier.
+Voir `docs/REFONTE-UX.md` §15.
 
 ## Cahier élève (phase 5, v32)
 Modèles de cahier (cours, activités, exercices, complet), étapes, lien préparation/cahier visible, explication des versions de corrigés. Voir `docs/REFONTE-UX.md` §14.
