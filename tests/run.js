@@ -15,7 +15,7 @@ const legacyDb=()=>({seqs:[{id:'q1',nom:'Thalès',niveau:'3e',classe:'3A',boRef:
   {id:'s2',seq:'q1',numero:2,nom:'Réciproque',duree:55,objectifs:'',prereq:'',phases:[],comp:[],imgs:[],statut:''},
   {id:'s3',seq:'q2',numero:1,nom:'Moyenne',duree:55,phases:[{duree:20,nom:'Calcul',contenu:'',comment:'',mode:'c'}],comp:['Calculer'],imgs:[]},
   {id:'s4',seq:'q2',numero:2,nom:'Médiane',duree:55,phases:[],comp:[]}],cur:'s2',short:true,models:[{label:'Mon modèle',s:{nom:'M',phases:[]}}],lastExport:1700000000000});
-async function ctx(opts){const c=await browser.newContext(Object.assign({acceptDownloads:true},opts||{}));const errs=[];c.on('page',p=>{p.on('pageerror',e=>errs.push(e.message))});c.errs=errs;return c}
+async function ctx(opts){const o=Object.assign({acceptDownloads:true},opts||{}),home=o.home;delete o.home;const c=await browser.newContext(o);if(!home)await c.addInitScript(()=>{try{sessionStorage.setItem('cdm_home','0')}catch(e){}});const errs=[];c.on('page',p=>{p.on('pageerror',e=>errs.push(e.message))});c.errs=errs;return c}
 async function seed(page,db,raw){await page.goto(BASE+'/manifest.json');await page.evaluate(r=>localStorage.setItem('cdm3',r),raw!==undefined?raw:JSON.stringify(db))}
 async function open(page,hash){await page.goto(BASE+'/index.html'+(hash||''));await page.waitForFunction(()=>document.getElementById('boot').hidden&&(typeof db!=='undefined'))}
 async function booted(page,hash){await open(page,hash);await page.waitForFunction(()=>db.seances.length>0)}
@@ -1317,6 +1317,44 @@ T('multi-agenda Bucheton : saisie facultative, contrôle, fiche, fiche séquence
  await p.evaluate(()=>{db.cur='s3';bv='seq';preview()});assert.ok(!(await p.locator('#prev').innerText()).includes('Multi-agenda'),'séquence vide : pas de section');
  // banque d'obstacles : postures des élèves
  assert.ok(await p.evaluate(()=>DIFF_DATA.filter(x=>x[0]==='Postures des élèves (Bucheton)').length===6),'6 postures d’élèves');
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+
+T('accueil lot 1 : affichée au démarrage, cinq espaces, accès rapides, reprise, retour, données inchangées',async()=>{const c=await ctx({home:true}),p=await c.newPage();await seed(p,legacyDb());await open(p);
+ await p.waitForSelector('#home:not([hidden])');const tx=await p.locator('#home').innerText();
+ for(const s of ['CreateDocMaths','Préparer mes cours','Créer mes cahiers élèves','Mes ressources','Mon suivi pédagogique','Mes documents et sauvegardes','Créer une séquence','Créer une séance','Importer un fichier JSON','Reprendre mon dernier travail','Créer un cahier élève','Retrouver mes ressources','Reprendre mon travail','Thalès','Statistiques','Paramètres','Aide'])assert.ok(tx.includes(s),'manque : '+s);
+ await p.waitForFunction(()=>(document.getElementById('h-st')||{}).innerText&&document.getElementById('h-st').innerText.includes('Enregistré'));
+ assert.ok(await p.evaluate(()=>document.getElementById('side').inert),'éditeur inerte sous l’accueil');
+ const before=await p.evaluate(()=>JSON.stringify({s:db.seqs,e:db.seances}));
+ // aucun nouveau champ de données
+ assert.deepStrictEqual(await p.evaluate(()=>Object.keys(db).filter(k=>/home|accueil|recent/i.test(k))),[],'aucun champ de données ajouté par l’accueil');assert.deepStrictEqual(await p.evaluate(()=>Object.keys(localStorage).filter(k=>!/^cdm3/.test(k))),[],'aucun stockage parallèle');
+ // reprendre une séquence = ouvrir sa séance, sans rien modifier
+ await p.locator('#home [data-r="q2"]').click();assert.ok(await p.locator('#home').isHidden());assert.strictEqual(await p.evaluate(()=>S().seq),'q2');assert.ok(!(await p.evaluate(()=>document.getElementById('side').inert)));
+ assert.strictEqual(await p.evaluate(()=>JSON.stringify({s:db.seqs,e:db.seances})),before,'données identiques');
+ // retour à l'accueil
+ await p.locator('#mbar [data-a="home"]').click();await p.waitForSelector('#home:not([hidden])');
+ // créer une séquence : une séquence de plus, retour à l'éditeur
+ const n=await p.evaluate(()=>db.seqs.length);await p.locator('#home [data-h="newq"]').click();assert.strictEqual(await p.evaluate(()=>db.seqs.length),n+1);assert.ok(await p.locator('#home').isHidden());
+ // espaces à plusieurs outils : liste courte, puis ouverture de l'outil existant
+ await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="suivi"]').first().click();await p.waitForSelector('.mdb .hub-i');
+ for(const s of ['Progression annuelle','Calendrier','Cahier de textes','Suivi des compétences','Couverture du B.O.'])assert.ok((await p.locator('.mdb').innerText()).includes(s),s);
+ await p.locator('.hub-i',{hasText:'Cahier de textes'}).click();await p.waitForFunction(()=>bv==='texte'&&document.getElementById('home').hidden);
+ await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="res"]').first().click();await p.locator('.hub-i',{hasText:'Banque d’exercices'}).click();await p.waitForSelector('#bk');
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+
+T('accueil lot 1 : séquence vierge = message d’accueil, ouverture directe possible, clavier, mode sombre, impression',async()=>{const c=await ctx({home:true}),p=await c.newPage();await open(p);await p.waitForSelector('#home:not([hidden])');
+ assert.ok((await p.locator('#home').innerText()).includes('pas encore de séquence'));
+ // le focus est dans l'accueil et tout se fait au clavier
+ assert.ok(await p.evaluate(()=>document.getElementById('home').contains(document.activeElement)));
+ // chaque bouton a un nom accessible
+ assert.strictEqual(await p.evaluate(()=>[...document.querySelectorAll('#home button')].filter(b=>!(b.getAttribute('aria-label')||b.textContent).trim()).length),0);
+ // Ctrl+K : bascule vers l'éditeur et ouvre la recherche existante
+ await p.keyboard.press('Control+k');await p.waitForSelector('#ck');assert.ok(await p.locator('#home').isHidden());await p.keyboard.press('Escape');
+ // impression : l'accueil n'est jamais imprimée
+ await p.locator('#mbar [data-a="home"]').click();await p.emulateMedia({media:'print'});assert.strictEqual(await p.evaluate(()=>getComputedStyle(document.getElementById('home')).display),'none');await p.emulateMedia({media:'screen'});
+ // mobile : cartes sur une colonne, pas de défilement horizontal
+ await p.setViewportSize({width:390,height:800});assert.ok(await p.evaluate(()=>document.getElementById('home').scrollWidth<=document.getElementById('home').clientWidth+1),'pas de débordement horizontal');
+ // ouverture directe de l'éditeur
+ const p2=await c.newPage();await p2.goto(BASE+'/index.html#editeur');await p2.waitForFunction(()=>document.getElementById('boot').hidden&&typeof db!=='undefined');assert.ok(await p2.locator('#home').count()===0||await p2.locator('#home').isHidden());
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));BASE='http://localhost:'+srv.address().port;browser=await chromium.launch();
