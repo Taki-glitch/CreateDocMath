@@ -86,3 +86,12 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - « Reprendre mon travail » ouvre la dernière séance modifiée ; « Mes séquences récentes » affiche « Modifiée le … » uniquement si `maj` existe.
 - « Mes cahiers récents » : lecture seule via `CAH.peek()` (ne normalise ni n'écrit rien) ; un clic ouvre le cahier choisi.
 - Non traité ici (phase 1bis) : la séquence créée automatiquement au premier lancement.
+
+## 10. Phase 1bis — plus de séquence créée en cachette (v28)
+
+- Une installation neuve (ou une base vidée) reste **vide** : `addSeq()` n'est plus appelé automatiquement au démarrage, après une suppression, ni après un import refusé.
+- Éditeur sans séquence : vue « Aucune séquence pour le moment » (Créer une séquence · Importer · Importer une séquence IA · Partir d'un modèle), sur ordinateur comme sur téléphone. L'accueil affiche la bienvenue.
+- Les commandes qui supposent une séance (impression, Word, dupliquer, mode classe…) sont ignorées avec le message « Créez d'abord une séquence. » ; « Séance → Nouvelle séance » crée alors une séquence. Annuler une suppression et le modèle de séance fonctionnent sans séance.
+- Aucune migration : les bases existantes sont inchangées (y compris une ancienne séquence « Nouvelle séquence » vide, simplement détectée comme vierge par l'accueil).
+- Tests : le helper `booted()` crée une séquence quand la base est vide (comme le bouton), car les tests supposaient une séquence d'office ; 1 assertion adaptée (démarrage « fiches vides » = base vide) ; 2 nouveaux tests (vue vide + toutes les commandes tolérées + persistance + suppression/annulation ; accueil/import/accès direct).
+- Limite connue : en vue vide, les onglets de vue et « Mode classe » restent visibles (inactifs, message d'aide).

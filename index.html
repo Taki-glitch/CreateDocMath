@@ -92,6 +92,10 @@ textarea{resize:vertical}
 #cx{opacity:.7}.cbt button{font-size:clamp(16px,2.4vw,26px);margin:4px;padding:10px 18px;border-radius:8px;border:0;background:#33465a;color:#fff;cursor:pointer}
 #side,#formw,#pw{scroll-behavior:smooth}
 body.noside{grid-template-columns:minmax(340px,1fr) minmax(420px,1.15fr)}body.noside #side{display:none}
+#noseq{max-width:560px;margin:40px auto;font-size:16px;line-height:1.5}#noseq .btn{margin:4px 4px 4px 0}
+body.noseq #form,body.noseq #kb,body.noseq #pw{display:none!important}
+@media screen and (min-width:1001px){body.noseq #formw{grid-column:2/-1}}
+@media screen and (max-width:1000px){body.noseq #formw{display:block!important}body.noseq #side,body.noseq #bnav{display:none!important}#noseq{margin:16px auto}}
 body.noform{grid-template-columns:230px 1fr}body.noform #formw{display:none}
 body.noside.noform{grid-template-columns:1fr}
 #vt{position:fixed;left:8px;bottom:8px;z-index:30;display:flex;gap:4px}#vt button{border:0;background:#1f2a37cc;color:#fff;border-radius:6px;padding:6px 9px;cursor:pointer;font-size:14px}
@@ -269,7 +273,7 @@ body.dark #home .h-c:not(.pri),body.dark #home .h-r,body.dark #home .h-state,bod
   <input type="file" id="impf" accept=".json,.zip" hidden><input type="file" id="aif" accept=".json,application/json" hidden>
   <div id="gauge"></div><div id="st" role="status" aria-live="polite"></div>
 </div>
-<div id="formw"><div id="kb"></div><div id="form"></div></div>
+<div id="formw"><div id="noseq" hidden><h2>Aucune séquence pour le moment</h2><p>Une <b>séquence</b> regroupe les séances d’un chapitre. Commencez par en créer une, ou reprenez un travail existant.</p><p><button class="btn" data-a="newq">＋ Créer une séquence</button> <button class="btn" data-a="imp">📂 Importer un fichier ou une sauvegarde</button> <button class="btn" data-a="aiimp">🤖 Importer une séquence IA</button> <button class="btn" data-a="models">★ Partir d’un modèle</button></p><p><small>Rien n’est créé tant que vous ne le demandez pas.</small></p></div><div id="kb"></div><div id="form"></div></div>
 <div id="pw"><div id="ctx"><div id="eopts" hidden><label><input type="checkbox" data-e="a">Activité</label><label><input type="checkbox" data-e="t">Trace écrite</label><label><input type="checkbox" data-e="c">Masquer les corrections</label><label><input type="checkbox" data-e="n">Ligne Nom / Prénom / Date</label><label><input type="checkbox" data-e="l">Lignes de réponse sous l’activité</label><label><input type="checkbox" data-e="d">2 par feuille (A5 · A4 paysage)</label><label><input type="checkbox" data-e="g">Texte agrandi (fiche adaptée)</label></div><div id="topts" hidden><label><input type="checkbox" data-t="all">Toutes les séquences</label><label><input type="checkbox" data-t="only">Séances datées seulement</label><u data-a="copytxt" style="cursor:pointer;color:#0f5e73" role="button" tabindex="0">📋 copier le tableau</u></div><div id="copts" hidden><label>Du <input type="date" data-cpo="from"></label><label>Au <input type="date" data-cpo="to"></label><label>Classe <select data-cpo="classe"></select></label><button class="btn" data-a="compcsv">⬇ Exporter en CSV</button></div></div><div id="vb" hidden></div><div id="prev"></div></div>
 
 <script defer src="vendor/docx.iife.js"></script>
@@ -480,8 +484,8 @@ async function migrate(raw){
  if(D.length)throw merr('Vérification de la copie échouée : '+D.slice(0,3).join(' ; '),raw,true);
  const mig={state:'done',ts:Date.now(),from:'cdm3',counts:cnt,srcHash:h,warnings:v.W};await kvSet('migration',mig);return{d:back.d,mig}}
 function legacyLoad(){STORE='ls';try{const d=JSON.parse(localStorage.getItem(LEGACY_KEY));if(d&&d.seqs&&d.seances)db=d}catch(e){}
- if(!db.seqs.length)addSeq();if(!S())db.cur=db.seances[0].id}
-function fixDb(){normalizeDb(db);if(!db.seqs.length)addSeq();if(!S())db.cur=db.seances[0].id}
+ if(!S())db.cur=(db.seances[0]||{}).id||null}
+function fixDb(){normalizeDb(db);if(!S())db.cur=(db.seances[0]||{}).id||null}
 async function stInit(opt){opt=opt||{};sv.crash=false;try{sv.crash=!!localStorage.getItem('cdm3_dirty')}catch(e){}
  let flag=false;try{flag=localStorage.getItem('cdm3_idb')==='1'}catch(e){}
  try{idbh=await sdbOpen()}catch(e){
@@ -494,7 +498,7 @@ async function stInit(opt){opt=opt||{};sv.crash=false;try{sv.crash=!!localStorag
  else{const raw=lsRaw(),n=await rq(idbh.transaction('seqs').objectStore('seqs').count());
   if(raw!==null&&!opt.fresh){if(flag)sv.note='Les données IndexedDB avaient été effacées par le navigateur : restauration depuis l’ancienne copie (cdm3), qui peut dater de la première migration.';const r=await migrate(raw);db=r.d;mig=r.mig}
   else if(n>0&&raw===null){const r=await stReadDb();db=r.d;sv.missing=r.missing;mig={state:'done',ts:Date.now(),from:'recovered'};await kvSet('migration',mig)}
-  else{db={seqs:[],seances:[],cur:null,v:SCHEMA};addSeq();mig={state:'done',ts:Date.now(),from:opt.fresh?'new-after-failure':'new'};await stCommitFull(db,{migration:mig})}}
+  else{db={seqs:[],seances:[],cur:null,v:SCHEMA};mig={state:'done',ts:Date.now(),from:opt.fresh?'new-after-failure':'new'};await stCommitFull(db,{migration:mig})}}
  try{localStorage.setItem('cdm3_idb','1')}catch(e){}
  fixDb();sv.mig=mig;await prime()}
 async function load(){let opt={};for(;;){try{await stInit(opt);return}catch(e){
@@ -723,7 +727,7 @@ async function aiCommit(r){const q=r.q,ss=r.ss.map(aiClean),cur0=db.cur,bv0=bv;
  db.seqs.push(q);ss.forEach(s=>db.seances.push(s));db.cur=ss[0].id;bv='';OQ.set(q.id,true);
  try{show();await stFlush();if(sv.err||sv.stale)throw sv.err||new Error('enregistrement refusé (modification dans un autre onglet)')}
  catch(e){db.seqs=db.seqs.filter(x=>x.id!==q.id);db.seances=db.seances.filter(x=>x.seq!==q.id);db.cur=cur0;if(!S())db.cur=(db.seances[0]||{}).id||null;bv=bv0;sv.err=null;sv.stale=false;
-  try{if(!db.seqs.length)addSeq();show();await stFlush()}catch(x){}return{ok:false,err:e}}
+  try{show();await stFlush()}catch(x){}return{ok:false,err:e}}
  let D=[];try{D=STORE==='idb'?await stVerify():[]}catch(e){D=[errMsg(e)]}return{ok:true,D}}
 function aiParse(txt,R){let t=String(txt||'').replace(/^\uFEFF/,'').trim();const f=/^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/.exec(t);if(f){t=f[1].trim();R&&R.push('le fichier était entouré d’un bloc de code Markdown : retiré')}
  try{return JSON.parse(t)}catch(e){throw new Error('Ce fichier n’est pas un JSON valide ('+String(e.message).slice(0,90)+'). Il manque peut-être une virgule, une accolade ou un guillemet ; dans les formules, chaque barre oblique inverse doit être doublée (\\\\frac). Demandez à l’IA de corriger et de régénérer le fichier.')}}
@@ -874,7 +878,9 @@ function list(){crumb();bilan();check();undoUI();tagUI();tplUI();
   return `<div class="sq" data-qid="${q.id}" title="Ouvrir la fiche séquence"><span class="chv" data-tg="${q.id}" role="button" tabindex="0" aria-expanded="${open}" aria-label="${open?'Replier':'Déplier'} la séquence ${esc(q.nom)}">${open?'▾':'▸'}</span><span>${esc(q.nom)||'(sans nom)'}${q.classe?' · '+esc(q.classe):''}</span> <small style="font-weight:400;color:#9db0c2" title="séances prêtes ou faites">${k}/${all.length}</small></div>`
    +(open?ss.map(s=>`<a draggable="true" data-id="${s.id}" class="${s.id===db.cur?'on':''}">${ico[s.statut||'']} S${esc(s.numero)} – ${esc(s.nom)||'(sans nom)'}${tagList(s).map(t=>`<span class="tg" style="background:${tagCol(t)}">${esc(t)}</span>`).join('')}</a>`).join(''):'')}).join('')||'<p style="font-size:12px;color:#9db0c2">Aucun résultat.</p>'}
 const OQ=new Map();
-function show(){idxV++;fill();list();preview();save();$('short').checked=!!db.short;bodState();snap()}
+/* aucune séquence : l'éditeur propose de créer ou d'importer, sans rien créer en cachette */
+function noSeq(on){document.body.classList.toggle('noseq',on);const n=$('noseq');if(n)n.hidden=!on}
+function show(){idxV++;if(!S()){noSeq(true);list();save();$('short').checked=!!db.short;bodState();snap();return}noSeq(false);fill();list();preview();save();$('short').checked=!!db.short;bodState();snap()}
 
 /* ---------- aperçu = document final ---------- */
 let bv='';
@@ -975,7 +981,7 @@ $('impf').addEventListener('change',async e=>{const f=e.target.files[0];e.target
  try{if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){const r=await readZip(f);await importFlow(r.d,{name:f.name,R:r.R});return}
   let d;try{d=JSON.parse(await f.text())}catch(x){throw new Error('Ce fichier n’est pas un export JSON valide.')}
   const v=validateDb(d);if(v.E.length)throw new Error('Fichier invalide : '+v.E.slice(0,3).join(' · '));normalizeDb(d);
-  if(d.seances.length===1&&d.seqs.length===1&&confirm('Ajouter la séance « '+d.seances[0].nom+' » à la séquence en cours « '+Q().nom+' » ?\nOK = l’ajouter à cette séquence\nAnnuler = autres options')){const c=JSON.parse(JSON.stringify(d.seances[0]));c.id=uid();c.seq=S().seq;c.numero=Math.max(0,...db.seances.filter(x=>x.seq===c.seq).map(x=>+x.numero||0))+1;db.seances.push(c);db.cur=c.id;bv='';show()}
+  if(Q()&&d.seances.length===1&&d.seqs.length===1&&confirm('Ajouter la séance « '+d.seances[0].nom+' » à la séquence en cours « '+Q().nom+' » ?\nOK = l’ajouter à cette séquence\nAnnuler = autres options')){const c=JSON.parse(JSON.stringify(d.seances[0]));c.id=uid();c.seq=S().seq;c.numero=Math.max(0,...db.seances.filter(x=>x.seq===c.seq).map(x=>+x.numero||0))+1;db.seances.push(c);db.cur=c.id;bv='';show()}
   else await importFlow(d,{name:f.name,R:{errors:[],warnings:v.W}})}
  catch(x){await info('Import impossible','<p>'+esc(errMsg(x))+'</p><p>Vos fiches actuelles n’ont pas été modifiées.</p>')}});
 $('aif').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)aiImportFile(f)});
@@ -1085,7 +1091,10 @@ async function docxBuild(root){const D=docx,NV='1B365D',AC='2B5C9E',BX='EEF2F8',
  const doc=new D.Document({creator:'CreateDocMath',title:document.title,styles:{default:{document:{run:{font:adapt?'Verdana':'Calibri',size:adapt?27:20,color:INK},paragraph:{spacing:{line:adapt?370:276}}}}},
   sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1100,right:900,bottom:1000,left:900,header:500,footer:450}}},headers:{default:header},footers:{default:footer},children:body.length?body:[new D.Paragraph({})]}]});
  return D.Packer.toBlob(doc)}
+const NEEDS_SEANCE=new Set('md shrink seq print eleve docx all up dn rm rmimg unshort saveseqmodel savemodel renum mup mdn exps expq dupq dup dels delq crop copytxt clone chrono fixdur autosyn kb annee texte cov comp compcsv vback'.split(' '));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,s=S();
+ if(!s&&NEEDS_SEANCE.has(a)){try{toast('Créez d’abord une séquence.')}catch(x){}return}
+ if(a==='news'&&!s){addSeq();show();return}
  if(a==='kb')ins(KB[i][1]);
  else if(a==='md')mdIns(b.dataset.m);
  else if(a==='autosyn')autoSyn();
@@ -1099,11 +1108,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='dels'){if(confirm('Supprimer la séance « '+s.nom+' » ?')){const gone=!db.seances.some(x=>x.seq===s.seq&&x!==s);
    trash.push({label:'la séance « '+s.nom+' »',seq:gone?JSON.parse(JSON.stringify(Q())):null,seances:[JSON.parse(JSON.stringify(s))],num:s.numero});
    db.seances=db.seances.filter(x=>x.id!==s.id);if(gone)db.seqs=db.seqs.filter(x=>x.id!==s.seq);else renum(s.seq);
-   if(!db.seqs.length)addSeq();else db.cur=(db.seances.find(x=>x.seq===s.seq)||db.seances[0]).id;bv='';show()}}
+   db.cur=((db.seances.find(x=>x.seq===s.seq)||db.seances[0])||{}).id||null;bv='';show()}}
  else if(a==='delq'){if(confirm('Supprimer la séquence « '+Q().nom+' » et toutes ses séances ?')){const id=s.seq,q=Q();
    trash.push({label:'la séquence « '+q.nom+' »',seq:JSON.parse(JSON.stringify(q)),seances:db.seances.filter(x=>x.seq===id).map(x=>JSON.parse(JSON.stringify(x)))});
    db.seances=db.seances.filter(x=>x.seq!==id);db.seqs=db.seqs.filter(x=>x.id!==id);
-   if(!db.seqs.length)addSeq();else db.cur=db.seances[0].id;bv='';show()}}
+   db.cur=(db.seances[0]||{}).id||null;bv='';show()}}
  else if(a==='undo')undo();
  else if(a==='renum'){renum(s.seq);show()}
  else if(a==='fixdur'){s.duree=s.phases.reduce((t,p)=>t+(+p.duree||0),0);document.querySelector('[data-s="duree"]').value=s.duree;changed()}
@@ -1293,7 +1302,7 @@ const MODELS={
  po:{label:'Problème ouvert / tâche complexe',s:{nom:'Résolution de problème',duree:55,objectifs:'Résoudre un problème ouvert et produire une trace écrite.',tags:'Problème ouvert',comp:['Chercher','Modéliser','Raisonner','Communiquer'],phases:[PH(5,'Appropriation de l’énoncé','Lecture, reformulation, question 1 d’accroche.','c'),PH(20,'Recherche individuelle puis en binômes','','a','Travail individuel puis échanges entre voisins'),PH(15,'Mise en commun et débat','','c','Plénière'),PH(15,'Production de la trace écrite','','a','Rédaction individuelle')]}}};
 function tplUI(){const e=$('mtpl');if(!e)return;const u=db.models||[],k=JSON.stringify(u.map(m=>[m.label,m.fav]));if(e.dataset.k===k)return;e.dataset.k=k;const U=u.map((m,i)=>[m,i]).sort((a,b)=>(b[0].fav?1:0)-(a[0].fav?1:0));
  e.innerHTML='<div class="mh">Nouvelle séance depuis un modèle</div>'+Object.entries(MODELS).map(([i,m])=>'<button role="menuitem" data-model="b:'+i+'">'+esc(m.label)+'</button>').join('')+(u.length?'<div class="mh">Mes modèles</div>'+U.map(([m,i])=>'<button role="menuitem" data-model="u:'+i+'">'+(m.fav?'★ ':'')+esc(m.label)+'</button>').join(''):'')}
-function addFromModel(v){const[t,k]=v.split(':'),m=t==='b'?MODELS[k]:(db.models||[])[+k];if(!m)return;addSeance(S().seq);Object.assign(S(),cleanSeanceModel(m.s));bv='';show();toast('Séance créée depuis « '+m.label+' »')}
+function addFromModel(v){const[t,k]=v.split(':'),m=t==='b'?MODELS[k]:(db.models||[])[+k];if(!m)return;if(S())addSeance(S().seq);else addSeq();Object.assign(S(),cleanSeanceModel(m.s));bv='';show();toast('Séance créée depuis « '+m.label+' »')}
 function saveModel(){const n=prompt('Nom du modèle :',S().nom);if(!n)return;const c=cleanSeanceModel(S());MD().push({label:n,niv:(Q().niveau||'').trim(),dom:'',tags:'',fav:0,s:c});tplUI();save();toast('Modèle « '+n+' » enregistré (copie sans date, statut ni images)')}
 
 /* ---------- numérotation, corbeille ---------- */
@@ -1301,7 +1310,7 @@ const trash=[];
 function renum(id){db.seances.filter(x=>x.seq===id).map((x,i)=>[x,i]).sort((a,b)=>(+a[0].numero-+b[0].numero)||a[1]-b[1]).forEach(([x],i)=>{x.numero=i+1})}
 function undoUI(){const t=trash[trash.length-1];$('undo').innerHTML=t?'<div class="ck"><u data-a="undo" style="cursor:pointer">↩ Annuler la suppression</u> de '+esc(t.label)+'</div>':''}
 function undo(){const t=trash.pop();if(!t)return;
- if(t.all){db=JSON.parse(t.all);if(!S())db.cur=db.seances[0].id}
+ if(t.all){db=JSON.parse(t.all);if(!S())db.cur=(db.seances[0]||{}).id||null}
  else{if(t.seq&&!db.seqs.some(x=>x.id===t.seq.id))db.seqs.push(t.seq);
   t.seances.forEach(s=>{if(t.num)s.numero=t.num-.5;db.seances.push(s)});if(t.num)renum(t.seances[0].seq);db.cur=t.seances[0].id}
  bv='';show()}
