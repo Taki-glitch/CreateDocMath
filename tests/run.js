@@ -1295,6 +1295,30 @@ T('cahier lot G : bannière de conflit — accessible, utilisable au clavier et 
  const ratio=await B.evaluate(()=>{const e=document.getElementById('cahcf'),s=getComputedStyle(e),p=a=>a.match(/[\d.]+/g).slice(0,3).map(Number),L=a=>{const[r,g,b]=a.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b},f=L(p(s.color)),g=L(p(s.backgroundColor));return(Math.max(f,g)+.05)/(Math.min(f,g)+.05)});assert.ok(ratio>=4.5,'contraste '+ratio.toFixed(2));
  await B.focus('#cahcf [data-ca=cfcmp]');await B.keyboard.press('Enter');assert.ok(/Comparer/.test(await modalText(B)));await B.keyboard.press('Escape');await modalDone(B);assert.deepStrictEqual(t.c.errs,[]);await t.c.close()});
 
+T('multi-agenda Bucheton : saisie facultative, contrôle, fiche, fiche séquence, banque, anciennes fiches',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
+ await p.evaluate(()=>{db.short=false;db.cur='s1';show()});
+ // ancienne fiche sans champ multi-agenda : rien ne casse, rien ne s'imprime
+ assert.ok(!(await p.locator('#prev').innerText()).includes('Multi-agenda'),'bloc absent si vide');
+ assert.ok((await p.locator('#chk').textContent()).includes('Multi-agenda'),'contrôle présent');
+ assert.strictEqual(await p.evaluate(()=>maCov(S()).join('')),'00010');
+ // saisie : tissage + posture d'une phase
+ await p.evaluate(()=>{S().maTis='Reprise de la séance 1 : **Thalès**';S().phases[0].etay='lacher';S().phases[0].modalites='Binômes';changed();show()});
+ await p.waitForFunction(()=>document.querySelector('#prev').innerText.includes('Multi-agenda'));
+ const ft=await p.locator('#prev').innerText();assert.ok(ft.includes('Tissage')&&ft.includes('Reprise de la séance 1'),'tissage imprimé');assert.ok(ft.includes('Posture : Lâcher-prise'),'posture imprimée');
+ assert.deepStrictEqual(await p.evaluate(()=>maCov(S())),[1,0,1,1,2]);
+ // trame seule : analyse masquée, donc multi-agenda et posture aussi
+ await p.evaluate(()=>{db.short=true;preview()});const st=await p.locator('#prev').innerText();assert.ok(!st.includes('Multi-agenda')&&!st.includes('Posture :'),'masqué en trame seule');
+ // liste déroulante par phase
+ await p.evaluate(()=>{db.short=false;show()});assert.strictEqual(await p.locator('#ph [data-f="etay"]').first().inputValue(),'lacher');
+ await p.locator('#ph [data-f="etay"]').first().selectOption('controle');assert.strictEqual(await p.evaluate(()=>S().phases[0].etay),'controle');
+ // fiche séquence : matrice + répartition des postures
+ await p.evaluate(()=>{bv='seq';preview()});const sq=await p.locator('#prev').innerText();assert.ok(sq.includes('Multi-agenda de préoccupations')&&sq.includes('Postures d’étayage')&&sq.includes('Contrôle'),'fiche séquence');
+ // séquence sans aucune saisie : section absente
+ await p.evaluate(()=>{db.cur='s3';bv='seq';preview()});assert.ok(!(await p.locator('#prev').innerText()).includes('Multi-agenda'),'séquence vide : pas de section');
+ // banque d'obstacles : postures des élèves
+ assert.ok(await p.evaluate(()=>DIFF_DATA.filter(x=>x[0]==='Postures des élèves (Bucheton)').length===6),'6 postures d’élèves');
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));BASE='http://localhost:'+srv.address().port;browser=await chromium.launch();
  let fail=0;const only=process.argv[2];for(const t of results){if(only&&!t.name.includes(only))continue;const t0=Date.now();try{await Promise.race([t.fn(),new Promise((_,j)=>setTimeout(()=>j(new Error('délai dépassé (90 s)')),90000))]);console.log('  ✓',t.name,'('+(Date.now()-t0)+' ms)')}catch(e){fail++;console.log('  ✗',t.name,'\n     ',String(e.message).split('\n').slice(0,6).join('\n      '))}}
  await browser.close();srv.close();console.log(fail?fail+' test(s) en échec':'Tous les tests passent');process.exit(fail?1:0)})();

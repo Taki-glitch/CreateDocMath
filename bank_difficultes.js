@@ -38,5 +38,11 @@
 ["Transversal", "Défaut d’inhibition", "Réponse intuitive ou automatisme inadapté non contrôlé (le mot « plus » déclenche une addition)."],
 ["Transversal", "Rédaction", "Phrase réponse, justification ou unité oubliées ; résultat donné sans démarche."],
 ["Transversal", "Mémoire de travail", "Surcharge dans les calculs à plusieurs étapes : nécessité d’écrire les résultats intermédiaires."],
-["Transversal", "Entrée dans une tâche ouverte", "Élèves bloqués faute de prise d’initiative : difficulté à enclencher la phase de recherche."]
+["Transversal", "Entrée dans une tâche ouverte", "Élèves bloqués faute de prise d’initiative : difficulté à enclencher la phase de recherche."],
+["Postures des élèves (Bucheton)", "Posture scolaire", "L’élève cherche surtout à se conformer à ce que l’école attend : il applique la consigne et la méthode vue sans en questionner le sens. À anticiper : réussite apparente sans compréhension, difficulté dès que la tâche sort du cadre habituel."],
+["Postures des élèves (Bucheton)", "Posture première", "L’élève se lance vite dans la tâche pour la terminer, sans prendre de recul ni vérifier. À anticiper : étourderies, réponses non justifiées, aucun retour sur la démarche."],
+["Postures des élèves (Bucheton)", "Posture ludique et créative", "L’élève joue avec la tâche, imagine, détourne ou s’écarte de la consigne. À anticiper : idées riches mais éloignées de l’objectif mathématique ; prévoir comment les recentrer."],
+["Postures des élèves (Bucheton)", "Posture réflexive (seconde)", "L’élève prend du recul, compare ses procédures, justifie, reformule. À anticiper : rythme plus lent que celui de la classe ; prévoir un temps de mise en commun qui valorise ces échanges."],
+["Postures des élèves (Bucheton)", "Posture de refus", "L’élève ne s’engage pas dans la tâche : il se met à distance, ne sort pas son matériel ou conteste. À anticiper : une entrée accessible et une relance individuelle rapide."],
+["Postures des élèves (Bucheton)", "Posture dogmatique", "L’élève affirme sa réponse comme une certitude et ne la remet pas en cause. À anticiper : un contre-exemple ou une confrontation de procédures lors de la mise en commun."]
 );

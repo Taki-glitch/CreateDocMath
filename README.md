@@ -112,6 +112,17 @@ Tout fonctionne dans le navigateur : les données restent sur votre appareil.
 - **Mode classe** : minuteur par phase en plein écran (tablette, VPI), affichage de la mise en œuvre, phase suivante, +1 min, signal sonore à l'échéance, écran maintenu allumé. Raccourcis : Espace (démarrer / pause), ← →, Échap.
 - **PWA** : installable et utilisable hors connexion (voir ci-dessous).
 
+## Nouveauté : 🧭 Multi-agenda de Bucheton (relecture des séances)
+
+Grille de relecture inspirée du multi-agenda de préoccupations de Dominique Bucheton et Yves Soulé : **étayage, atmosphère, pilotage, savoirs, tissage**. Tout est facultatif, rien n'est obligatoire et aucune alerte rouge n'est ajoutée.
+
+- **Bloc replié « 🧭 Multi-agenda de Bucheton »** dans la séance : cinq lignes d'une seule ligne, avec la question de Bucheton en texte indicatif. Si elles sont vides, rien ne s'imprime. Renseignées, elles forment un encadré « Multi-agenda de préoccupations » dans l'analyse didactique (donc masqué par « Trame seule »).
+- **Contrôle automatique** (volet de gauche, « Contrôle de la fiche ») : ● couverte / ○ piste à regarder pour chacune des cinq préoccupations. *Savoirs* est déduit des objectifs et de la trace écrite (ou de l'activité), *Pilotage* des modalités ou supports, *Étayage* des difficultés, aides, problème supplémentaire ou postures. *Atmosphère* et *Tissage* ne sont couverts que si vous les renseignez.
+- **Posture d'étayage par phase** : liste déroulante facultative (contrôle, enseignement, accompagnement, lâcher-prise, magicien, contre-étayage / sur-étayage). La posture s'affiche sous les modalités dans la fiche (analyse didactique), pas en « Trame seule ».
+- **Fiche séquence** : matrice séances × 5 préoccupations (● renseigné, ○ déduit) et tableau de répartition des postures d'étayage (durée et part des phases renseignées). Ces blocs n'apparaissent que si quelque chose est renseigné.
+- **Banque d'obstacles** : nouveau thème « Postures des élèves (Bucheton) » (scolaire, première, ludique et créative, réflexive-seconde, refus, dogmatique), ajout en un clic dans « Difficultés ».
+- Anciennes fiches : les nouveaux champs (`maEta`, `maAtm`, `maPil`, `maSav`, `maTis` pour la séance, `etay` pour une phase) sont facultatifs et vides par défaut.
+
 ## Nouveauté : 📚 Cahier de l'élève (phases 1 à 3)
 
 - **Affichage ▸ 📚 Cahier de l'élève…** ouvre un espace dédié pour construire le cahier de mathématiques des élèves : un cahier par classe, des chapitres réordonnables, six types de blocs colorés (attendus, activité de découverte, trace écrite, exercices, tâche complexe, évaluation) avec aperçu en direct, formules KaTeX, corrigés masquables et impression PDF.
