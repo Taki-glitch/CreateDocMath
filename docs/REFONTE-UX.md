@@ -106,3 +106,13 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - **Changer de mode** : menu `⋯ Plus` → « Mode : … », ou Accueil → Paramètres → « Mode d'utilisation », ou bouton en bas du formulaire en mode simple. « Banque d'obstacles » (depuis l'accueil) passe automatiquement en avancé.
 - Limites connues : en mode simple, le contrôle de la fiche peut encore mentionner un champ masqué ; la recherche Ctrl+K trouve aussi le contenu des champs masqués.
 - Tests : les tests historiques tournent en mode avancé (`ctx()` l'impose, `ctx({mode:'defaut'})` laisse le choix automatique) ; 1 nouveau test (défauts, visibilité, conservation des données, bascule, persistance, accueil).
+
+## 12. Phase 3 — assistant « Mon premier chapitre » (v30)
+
+- Nouveau module `assistant.js` (ajouté au cache hors ligne), ouvert depuis l'accueil : « Assistant : préparer mon premier chapitre pas à pas ». Facultatif : l'éditeur reste accessible partout, l'assistant ne bloque rien.
+- Six étapes : 1 créer la séquence (nom, niveau, classe) · 2 objectifs (contenus, capacités, objectifs généraux, recherche dans le B.O.) · 3 organiser les séances (ajouter, modèle, import) · 4 préparer une séance (nom, durée, objectifs, prérequis, activité, trace écrite, avec aide courte) · 5 prévisualiser (modifier, imprimer, Word, PDF) · 6 cahier élève (différence préparation / cahier, « + Chapitre depuis une séquence… »).
+- Boutons : Retour, Passer cette étape, Continuer / Terminer, Fermer (Échap). Fenêtre accessible (rôle dialog, focus piégé, barre de progression, clavier), adaptée au téléphone (boutons toujours visibles en bas).
+- **Création réelle, sans donnée parallèle** : la séquence n'est créée qu'à la saisie d'un nom ; tout est écrit dans les champs ordinaires (séquence, séance) avec la date `maj`. Seul l'état d'avancement (`cdm3_wiz` : étape, séquence, terminé) est local. Les données existantes ne sont jamais modifiées ; « Recommencer » ne supprime rien.
+- Reprise : l'accueil affiche « Reprendre l'assistant (étape n sur 6) » tant qu'il n'est pas terminé. Sortir vers un modèle, un import, l'aperçu, le B.O. ou le cahier conserve l'étape.
+- Limites : les étapes « modèle », « import » et « B.O. » quittent l'assistant (l'outil existant s'ouvre) ; le cahier n'est pas créé automatiquement (l'assistant indique le bouton à utiliser).
+- Tests : 2 nouveaux (parcours complet, Échap, reprise, clavier, création réelle ; données existantes intactes, téléphone sans débordement, recommencer).

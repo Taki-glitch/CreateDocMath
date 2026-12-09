@@ -34,6 +34,8 @@ const ACT={
  search:()=>{hide();cmdk()},
  bank:()=>{hide();bankOpen()},
  models:()=>{hide();modelsOpen()},
+ wiz:()=>{hide();WIZ.start({from:'home'})},
+ wizrestart:()=>{hide();WIZ.start({from:'home',restart:true})},
  mode:()=>{setMode(modeGet()==='simple'?'avance':'simple')},
  obst:()=>{hide();if(modeGet()==='simple')setMode('avance');const d=$('dfd');if(d){d.open=true;try{d.scrollIntoView({block:'center'})}catch(e){}}if(smallScr())mvGo('form')},
  annee:()=>view('annee'),texte:()=>view('texte'),comp:()=>view('comp'),cov:()=>view('cov'),
@@ -71,6 +73,7 @@ function render(){
   +(fresh?card('h-c','imp','📂','Importer un fichier existant','Une sauvegarde .zip ou .json'):card('h-c','last','▶','Reprendre mon travail','Retrouver la dernière séance modifiée'))
   +card('h-c','cahier','📚','Créer un cahier élève','Le cahier que lisent vos élèves')
   +card('h-c','aiimp','🤖','Importer une séquence IA','Fichier .json produit par NotebookLM ou Gemini')+'</div>'
+  +'<p class="h-wz"><button type="button" class="btn" data-h="wiz">🧭 '+(window.WIZ&&WIZ.inProgress()?'Reprendre l’assistant (étape '+WIZ.step()+' sur 6)':'Assistant : préparer mon premier chapitre pas à pas')+'</button>'+(window.WIZ&&WIZ.inProgress()?' <button type="button" class="btn" data-h="wizrestart">Recommencer</button>':'')+'</p>'
   +(fresh?'':'<h2>Mes séquences récentes</h2>'+rec)+'<div id="h-cah"></div>'
   +'<h2>Mes cinq espaces</h2><div class="h-grid h-s">'
   +card('h-c sp','prep','1','Préparer mes cours','Créez vos séquences, préparez vos séances et construisez vos documents pédagogiques.')
