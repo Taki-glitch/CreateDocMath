@@ -9,7 +9,7 @@ Rien n'est envoyé sur Internet : le fichier est lu et converti **dans votre nav
 1. Dans NotebookLM, chargez vos sources (programme, manuel…) puis envoyez le **prompt** de la section 6 (complété avec le niveau, la notion, le nombre de séances).
 2. Demandez le fichier `.json` et téléchargez-le. Si l'IA n'en propose pas, copiez le JSON brut dans un fichier texte enregistré avec l'extension `.json`.
 3. Dans CreateDocMaths : **Fichier ▸ 🤖 Importer une séquence depuis une IA (.json)…** et choisissez le fichier.
-4. Une fenêtre d'**aperçu** présente : titre, niveau, nombre de séances, durée et nombre de phases de chacune (dépliable), les informations à compléter, les **avertissements**, les **champs non importés** et un éventuel **doublon**. Rien n'est importé tant que vous n'avez pas confirmé.
+4. Une fenêtre d'**aperçu en sept étapes** (fichier, format, séquence, séances détectées, informations manquantes, données non reconnues, validation) présente : titre, niveau, nombre de séances, durée et nombre de phases de chacune (dépliable), les informations à compléter, les **avertissements**, les **champs non importés** et un éventuel **doublon**. Rien n'est importé tant que vous n'avez pas confirmé.
 5. **Importer comme nouvelle séquence** ou **Annuler**.
 6. La séquence apparaît dans la liste, la première séance est ouverte. **↶ (Ctrl + Z)** retire l'import si besoin.
 

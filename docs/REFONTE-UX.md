@@ -136,3 +136,14 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - Aucune migration, aucun champ de données ajouté. Impression, PDF et export inchangés (nouveaux éléments en classe `.scr`, non imprimés).
 - Limite : le lien préparation → cahier (savoir dans quels cahiers une séquence est utilisée) n'est visible que depuis le cahier.
 - Tests : 1 nouveau (modèles, annulation, « + Cahier » inchangé, étapes, lien visible, versions, persistance, préparations intactes).
+
+## 15. Phase 6 — ressources et import IA (v33)
+
+- **Hub « Mes ressources »** (`ressources.js`) : cinq catégories — Exercices, Activités (deux filtres de la banque : `BK_CAT`), Obstacles, Modèles, Documents personnels (cahiers modèles) — avec description courte, nombre d'éléments et « Comment l'utiliser ». Recherche commune (titre, énoncé, notions, mots-clés, obstacles, modèles) ; un résultat s'ouvre dans l'outil habituel (banque sur l'élément, obstacles préfiltrés, modèles).
+- **Banque d'exercices** : nouveau filtre « Catégorie » (Exercices / Activités), sans changement du stockage ni des types existants.
+- **Import IA guidé** : l'aperçu devient un parcours en sept étapes numérotées dans une seule fenêtre (1 fichier ✓, 2 format ✓, 3 séquence, 4 séances détectées, 5 informations manquantes, 6 données non reconnues, 7 validation). Choix assumé : une seule fenêtre défilante plutôt qu'un assistant « Suivant / Retour », pour garder le bouton « Importer comme nouvelle séquence » et les tests existants ; la bannière rappelle que rien n'est importé avant la validation.
+- **Sécurité** : aucune écriture avant validation, jamais d'écrasement d'une séquence existante (doublon signalé, nouvelle séquence créée), import JSON natif et sauvegardes inchangés, aucun envoi externe.
+- **Erreurs** : `importFail()` — « Ce fichier ne correspond pas au format attendu. » + cause lisible (les erreurs techniques JavaScript sont masquées) + « Vos données existantes n'ont pas été modifiées. Vous pouvez vérifier le fichier et réessayer. »
+- Aucun champ de données ajouté ; `ressources.js` ajouté au cache hors ligne.
+- Tests : 2 nouveaux (hub, recherche, ouverture filtrée ; import en 7 étapes, aucune écriture avant validation, messages).
+
