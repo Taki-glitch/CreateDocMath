@@ -68,3 +68,7 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - Les doublons sont supprimés (Couverture du B.O. et Suivi des compétences : uniquement dans « Séquence »). **Aucune commande n'est retirée** : un test vérifie que les 40 commandes de l'ancienne barre existent toujours.
 - Word, PDF et le menu « Plus » passent en icônes sous 1500 px (nom accessible conservé). Le menu « Plus » est aligné à droite pour ne pas sortir de l'écran.
 - Tests adaptés (pas supprimés) : vues par onglets, « Trame seule » dans « Plus », 3 menus au lieu de 4.
+
+## 7. Lot H : fiabilisation des tests
+
+Trois tests échouaient avant la refonte : `hygiène du dépôt` (`.patch/`, ZIP, workflow et `.gitignore` manquants : corrigé), `cahier phase 3` (`page.route` n'intercepte pas ce que sert le service worker : test scindé en deux, le premier avec `serviceWorkers:'block'`) et `deux onglets` (le 2e onglet s'ouvrait avant l'écriture de la base initiale du 1er : attente de l'enregistrement). Aucune assertion supprimée.

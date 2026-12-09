@@ -84,7 +84,7 @@ T('erreur d’écriture (quota) : message visible, données gardées en mémoire
  assert.strictEqual(await p.evaluate(()=>S().nom),'Nom en mémoire');await p.evaluate(()=>{window.__fail=false});await p.click('#st [data-a=retrysave]');await saved(p);
  await p.reload();await booted(p);assert.strictEqual(await p.evaluate(()=>S().nom),'Nom en mémoire');await c.close()});
 
-T('deux onglets : synchronisation si inactif, conflit détecté sinon (rien d’écrasé)',async()=>{const c=await ctx(),a=await c.newPage();await booted(a);const b=await c.newPage();await booted(b);
+T('deux onglets : synchronisation si inactif, conflit détecté sinon (rien d’écrasé)',async()=>{const c=await ctx(),a=await c.newPage();await booted(a);await saved(a);/* le 2e onglet doit s’ouvrir sur un stockage déjà écrit, sinon il crée sa propre séquence par défaut */const b=await c.newPage();await booted(b);
  await a.evaluate(()=>{S().nom='Depuis A';changed()});await saved(a);await b.waitForFunction(()=>S().nom==='Depuis A');
  // conflit : B sans BroadcastChannel
  await b.evaluate(()=>{bc.close();bc=null});await a.evaluate(()=>{S().nom='A2';changed()});await saved(a);
@@ -1089,10 +1089,13 @@ T('cahier phase 3 : téléphone et accessibilité des fenêtres d’import et de
  // contraste des mentions d'avertissement
  const lowC=await p.evaluate(()=>{const lum=a=>{const[r,g,b]=a.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b},f=[138,90,0],w=[255,255,255],a=lum(f),b=lum(w);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)});assert.ok(lowC>=4.5);assert.deepStrictEqual(c.errs,[]);await c.close()});
 
-T('cahier phase 3 : module chargé à la demande — absence du fichier sans impact, mise en cache hors ligne',async()=>{const c=await ctx(),p=await c.newPage();await booted(p);await seedPrep(p);await cahOpen(p);await cahNew(p);
+T('cahier phase 3 : module chargé à la demande — l’absence du fichier est sans impact',async()=>{/* page.route n’intercepte pas ce que sert le service worker : on le bloque pour ce test */const c=await ctx({serviceWorkers:'block'}),p=await c.newPage();await booted(p);await seedPrep(p);await cahOpen(p);await cahNew(p);
  await p.route('**/cahier-liaison.js',r=>r.abort());await p.click('[data-ca=lkpick]');assert.ok(/Fonction indisponible/.test(await modalText(p))&&/cahier-liaison\.js/.test(await modalText(p)));await clickBtn(p,'Fermer');await modalDone(p);
  await p.click('[data-ca=badd][data-t=trace]');await p.locator('.cbk textarea').fill('Le cahier reste utilisable');await p.waitForTimeout(200);assert.ok(/reste utilisable/.test(await p.innerText('#cahpg')),'le reste du cahier fonctionne');
- await p.unroute('**/cahier-liaison.js');await p.click('[data-ca=lkpick]');await p.waitForSelector('.mdl .lk');await clickBtn(p,'Annuler');await modalDone(p);
+ await p.unroute('**/cahier-liaison.js');await p.click('[data-ca=lkpick]');await p.waitForSelector('.mdl .lk');await clickBtn(p,'Annuler');await modalDone(p);assert.deepStrictEqual(c.errs,[]);await c.close()});
+
+T('cahier phase 3 : module chargé à la demande — mise en cache hors ligne',async()=>{const c=await ctx(),p=await c.newPage();await booted(p);await seedPrep(p);await cahOpen(p);await cahNew(p);
+ await p.click('[data-ca=lkpick]');await p.waitForSelector('.mdl .lk');await clickBtn(p,'Annuler');await modalDone(p);
  assert.ok(fs.readFileSync(path.join(ROOT,'sw.js'),'utf8').includes('cahier-liaison.js'),'fichier déclaré dans le cache hors ligne');
  await cahSaved(p);await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>1));await p.reload();await p.waitForFunction(()=>navigator.serviceWorker.controller);const inCache=await p.evaluate(async()=>{const ks=await caches.keys(),c=await caches.open(ks.find(k=>k.startsWith('fiches-maths'))),r=await c.keys();return r.map(x=>new URL(x.url).pathname)});for(const f of ['/cahier.js','/cahier-liaison.js'])assert.ok(inCache.includes(f),f+' en cache');
  await c.setOffline(true);await p.reload();await booted(p);await cahOpen(p);await p.evaluate(()=>{db.seqs[0].nom='Hors ligne'});await p.click('[data-ca=lkpick]');await p.waitForSelector('.mdl .lk');assert.ok(/Hors ligne/.test(await p.innerText('.mdl .lk')),'sélecteur disponible hors ligne');await clickBtn(p,'Annuler');await modalDone(p);assert.deepStrictEqual(c.errs,[]);await c.close()});

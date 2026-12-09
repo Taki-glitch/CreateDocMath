@@ -9,14 +9,16 @@ Règles : **ne rien casser, préserver les données, un lot = une pull request t
 | 0 Audit | **fait** (`docs/AUDIT-INITIAL.md`) |
 | 1 à 3 Cahier : base, éditeur, liaison | fait, 32 tests |
 | 4 · lot A — cahiers dans les sauvegardes | **fait** (10 tests) |
-| 4 · lots B à H, 4 bis, 4 ter, 5, 6, transversal | à faire |
+| 4 · lot H — hygiène et CI | **fait** (`.patch/` et ZIP retirés, `.gitignore`, workflow GitHub Actions) |
+| 4 · lot G — conflits entre onglets des cahiers | fait |
+| 4 · lots B à F, 4 bis, 4 ter, 5, 6, transversal | à faire |
 
 ## Phase 4 — découpage en lots indépendants
 
 | Lot | Contenu | Dépend de | Risque | Validation préalable requise |
 |---|---|---|---|---|
 | **A** | Cahiers dans le ZIP, la copie interne et le dossier de sauvegarde ; restauration additive | — | élevé (données) | **fait** |
-| **H** | Hygiène et CI : supprimer `.patch/` et l'ancien ZIP du dépôt, workflow GitHub Actions (tests sur chaque PR), nom de cache du service worker automatisé | — | faible | non |
+| **H** | Hygiène et CI : supprimer `.patch/` et l'ancien ZIP du dépôt, workflow GitHub Actions (tests sur chaque PR), nom de cache du service worker automatisé | — | faible | **fait** |
 | **G** | Conflits entre onglets pour les cahiers (détection, avertissement, recharger / comparer / garder une copie), sur le modèle de `cdm3db` | — | moyen | non |
 | **B** | Stockage binaire séparé des images des cahiers (store `blobs`, références, historique léger) : **migration de `cdm3cahiers`** | A | **élevé** | **oui : plan de migration** |
 | **D** | Export Word du cahier (trois versions, tableaux, encadrés, images, équations via le convertisseur existant) | — | moyen | non |
