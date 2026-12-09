@@ -97,7 +97,7 @@ body.noside.noform{grid-template-columns:1fr}
 #vt{position:fixed;left:8px;bottom:8px;z-index:30;display:flex;gap:4px}#vt button{border:0;background:#1f2a37cc;color:#fff;border-radius:6px;padding:6px 9px;cursor:pointer;font-size:14px}
 #dfl{max-height:200px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:4px;padding:2px 8px;margin:6px 0 10px}
 #dfl small{color:#5b6b7a}#dfl .btn{padding:2px 9px;font-weight:700;flex:none}
-.ck{font-size:12px;margin:3px 0;color:#ffd27d}.ck.ok{color:#8fe0a8}
+.ck{font-size:12px;margin:3px 0;color:#ffd27d}.ck.ok{color:#8fe0a8}.ck .mo{color:#8fe0a8}.ck .mw{color:#ffd27d}
 #prev li,#prev p{break-inside:avoid;page-break-inside:avoid;orphans:3;widows:3}
 #side{padding-bottom:60px}#side a[draggable]{cursor:grab}#side a.ins-top{box-shadow:0 -3px 0 #4fb3c8}#side a.ins-bot{box-shadow:0 3px 0 #4fb3c8}#side a.dragging{opacity:.4}
 #lf,#lvf,#tpls{background:#2b3c4e;color:#fff;border:1px solid #3d5167;padding:5px 7px;font-size:12px}#lf::placeholder{color:#9db0c2}
@@ -741,6 +741,17 @@ function changed(){idxV++;total();list();clearTimeout(t1);t1=setTimeout(preview,
 
 /* ---------- formulaire ---------- */
 const fld=(sc,k,l,r,ph='')=>`<label>${l}${r?`<textarea rows="${r}" data-${sc}="${k}" placeholder="${ph}"></textarea>`:`<input data-${sc}="${k}" placeholder="${ph}">`}</label>`;
+/* ---------- multi-agenda de Bucheton : relecture (étayage, atmosphère, pilotage, savoirs, tissage) ---------- */
+const MA=[['maEta','Étayage','Comment j’accompagne, je relance, je contrôle les réponses des élèves ?'],['maAtm','Atmosphère','Quel climat, quelles interactions, quelle place pour la parole de l’élève ?'],['maPil','Pilotage','Comment je gère le temps, l’espace, le matériel, les consignes ?'],['maSav','Savoirs','Quel savoir est réellement en jeu et comment je m’en assure ?'],['maTis','Tissage','Comment je relie cette séance à la précédente, à la suivante, au dehors de la classe ?']];
+const POST=[['controle','Contrôle'],['enseignement','Enseignement'],['accompagnement','Accompagnement'],['lacher','Lâcher-prise'],['magicien','Magicien'],['contre','Contre-étayage / sur-étayage']],POSTL=Object.fromEntries(POST);
+/* couverture de chaque préoccupation : 2 = renseignée dans la séance, 1 = déduite des autres champs, 0 = piste à regarder */
+function maCov(s){const tx=v=>(v||'').trim(),ph=s.phases||[],ex=k=>tx(s[k])?2:0;
+ return[ex('maEta')||((tx(s.difficultes)||tx(s.aides)||tx(s.supp)||ph.some(p=>p.etay))?1:0),
+  ex('maAtm'),
+  ex('maPil')||(ph.some(p=>tx(p.modalites)||tx(p.support))?1:0),
+  ex('maSav')||(tx(s.objectifs)&&(tx(s.trace)||tx(s.activite))?1:0),
+  ex('maTis')]}
+function maChk(s){const c=maCov(s);return'<div class="ck" title="Grille de relecture de D. Bucheton : rien d’obligatoire"><b>Multi-agenda :</b> '+MA.map((m,i)=>'<span class="'+(c[i]?'mo':'mw')+'">'+(c[i]?'●':'○')+' '+m[1]+'</span>').join(' · ')+(c.includes(0)?'<br><small>○ = piste à regarder (facultatif)</small>':'')+'</div>'}
 function build(){
  $('kb').innerHTML='<span>Formules :</span>'+KB.map((k,i)=>`<button data-a="kb" data-i="${i}">${k[0]}</button>`).join('')+'<span style="margin-left:8px">Texte :</span><button data-a="md" data-m="b" title="Gras (Ctrl+B)"><b>G</b></button><button data-a="md" data-m="u" title="Souligné (Ctrl+U)"><u>S</u></button><button data-a="md" data-m="l" title="Puce">• puce</button><button data-a="md" data-m="h" title="Sous-titre">## titre</button><span style="margin-left:8px">Banque :</span><button data-a="bksel" title="Enregistrer le texte sélectionné dans la banque d’exercices">★ enregistrer</button><button data-a="bank" title="Ouvrir la banque d’exercices">📚 ouvrir</button>';
  $('form').innerHTML=`
@@ -776,6 +787,9 @@ function build(){
   <b>Compétences évaluées dans cette séance</b><div class="cc">${COMP.map(c=>`<label><input type="checkbox" data-ce="${c}">${c}</label>`).join('')}</div>
   ${fld('s','choixTravail','Choix didactiques concernant le travail personnel',4)}
   ${fld('s','evalBilan','Évaluation et bilan de la séance (critères de réussite, observations)',3)}</details>
+ <details id="mad"><summary>🧭 Multi-agenda de Bucheton (relecture, facultatif)</summary>
+  <p><small>Cinq lignes facultatives ; rien ne s’imprime si elles sont vides. Savoirs, pilotage et étayage sont déjà déduits de ce que vous avez rempli (voir « Contrôle de la fiche »). Dans le déroulement, chaque phase peut recevoir une posture d’étayage.</small></p>
+  ${MA.map(m=>fld('s',m[0],m[1],0,m[2])).join('')}</details>
  <details><summary>Fiche séquence : synthèse de cette séance</summary>
   <button class="btn" type="button" data-a="autosyn" style="margin-bottom:8px">⚙ Remplir depuis les phases</button>
   ${fld('s','introS','Introduction (tableau de synthèse)',2)}${fld('s','coursS','Moment de cours (tableau de synthèse)',2)}${fld('s','entrS','Entraînement & tâche (tableau de synthèse)',2)}
@@ -788,7 +802,7 @@ function fill(){const s=S(),q=Q();s.imgs=(s.imgs||[]).map(x=>typeof x==='string'
  phases();imgs();if($('dfl'))dfList();covUI();cpUI();document.querySelectorAll('[data-ce]').forEach(e=>e.checked=(s.compEval||[]).includes(e.dataset.ce))}
 function phases(){const box=$('ph');box.innerHTML='';
  S().phases.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';
-  d.innerHTML=`<div class="r"><input type="number" min="0" data-i="${i}" data-f="duree" placeholder="min"><input data-i="${i}" data-f="nom" placeholder="Nom de la phase"><select data-i="${i}" data-f="mode" title="Qui est actif ?"><option value="a">Élèves actifs</option><option value="c">Collectif</option></select><button data-a="up" data-i="${i}" title="Monter">↑</button><button data-a="dn" data-i="${i}" title="Descendre">↓</button><button data-a="rm" data-i="${i}" title="Supprimer">✕</button></div><input data-i="${i}" data-f="support" placeholder="Support (diaporama, fiche…)" style="margin:0 0 4px"><input data-i="${i}" data-f="modalites" placeholder="Modalités (travail individuel puis correction collective…)" style="margin:0 0 4px"><textarea rows="3" data-i="${i}" data-f="contenu" placeholder="Description des activités des élèves"></textarea><textarea rows="4" data-i="${i}" data-f="comment" placeholder="Commentaires sur cette phase (objectifs, difficultés…)"></textarea>`;
+  d.innerHTML=`<div class="r"><input type="number" min="0" data-i="${i}" data-f="duree" placeholder="min"><input data-i="${i}" data-f="nom" placeholder="Nom de la phase"><select data-i="${i}" data-f="mode" title="Qui est actif ?"><option value="a">Élèves actifs</option><option value="c">Collectif</option></select><button data-a="up" data-i="${i}" title="Monter">↑</button><button data-a="dn" data-i="${i}" title="Descendre">↓</button><button data-a="rm" data-i="${i}" title="Supprimer">✕</button></div><input data-i="${i}" data-f="support" placeholder="Support (diaporama, fiche…)" style="margin:0 0 4px"><input data-i="${i}" data-f="modalites" placeholder="Modalités (travail individuel puis correction collective…)" style="margin:0 0 4px"><select data-i="${i}" data-f="etay" aria-label="Posture d’étayage dans cette phase" title="Posture d’étayage de l’enseignant dans cette phase (facultatif)" style="margin:0 0 4px"><option value="">Posture d’étayage (facultatif)…</option>${POST.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select><textarea rows="3" data-i="${i}" data-f="contenu" placeholder="Description des activités des élèves"></textarea><textarea rows="4" data-i="${i}" data-f="comment" placeholder="Commentaires sur cette phase (objectifs, difficultés…)"></textarea>`;
   d.querySelectorAll('[data-f]').forEach(e=>e.value=p[e.dataset.f]??(e.dataset.f==='mode'?'a':''));box.append(d)});total()}
 function total(){const s=S(),t=s.phases.reduce((a,p)=>a+(+p.duree||0),0),e=$('tot');
  const ac=s.phases.reduce((a,p)=>a+(p.mode==='c'?0:+p.duree||0),0);
@@ -814,7 +828,7 @@ function check(){const s=S(),q=Q();if(!s)return;const tx=v=>(v||'').trim(),T=s.p
  if(!(s.comp||[]).length)w.push('Aucune compétence cochée');
  if(!tx(q.bo+q.capacites))w.push('B.O. non renseigné pour la séquence');
  if(s.type!=='eval'&&!tx(s.difficultes))w.push('Difficultés anticipées non renseignées');
- $('chks').textContent='Contrôle de la fiche'+(w.length?' ('+w.length+' ⚠)':' ✓');$('chk').innerHTML=(w.length?w.map(x=>'<div class="ck">⚠ '+esc(x)+(x.startsWith('Phases :')?' · <u data-a="fixdur" style="cursor:pointer" title="Durée de la séance = somme des phases">ajuster</u>':'')+'</div>').join(''):'<div class="ck ok">✓ Fiche complète</div>')}
+ $('chks').textContent='Contrôle de la fiche'+(w.length?' ('+w.length+' ⚠)':' ✓');$('chk').innerHTML=maChk(s)+(w.length?w.map(x=>'<div class="ck">⚠ '+esc(x)+(x.startsWith('Phases :')?' · <u data-a="fixdur" style="cursor:pointer" title="Durée de la séance = somme des phases">ajuster</u>':'')+'</div>').join(''):'<div class="ck ok">✓ Fiche complète</div>')}
 function list(){bilan();check();undoUI();tagUI();tplUI();
  const lv=$('lvf'),nl=q=>(q.niveau||'').trim()||'(sans niveau)',nv=uniq(db.seqs.map(nl));
  if(lv.dataset.k!==nv.join('|')){const f=lv.value;lv.dataset.k=nv.join('|');lv.innerHTML='<option value="">Tous les niveaux</option>'+nv.map(n=>'<option>'+esc(n)+'</option>').join('');lv.value=nv.includes(f)?f:''}
@@ -838,6 +852,11 @@ function seqHTML(q){const ss=db.seances.filter(x=>x.seq===q.id).sort((a,b)=>a.nu
   <ul>${s.phases.map(p=>`<li><b>${esc(p.nom)} (${esc(p.duree)} min) :</b> ${fmt(p.contenu)}</li>`).join('')}</ul>${tx(s.rem)?`<p><b>${esc(s.remLabel||'Remarque pédagogique')} :</b> ${one(s.rem)}</p>`:''}</div>`).join('');
  const mat=ss.map(s=>`<tr><td><b>S${esc(s.numero)}</b> ${esc(s.nom)}</td>${COMP.map(c=>`<td style="text-align:center">${(s.comp||[]).includes(c)?'●':''}</td>`).join('')}</tr>`).join('')
   +`<tr><td><b>Total</b></td>${COMP.map(c=>`<td style="text-align:center"><b>${ss.filter(s=>(s.comp||[]).includes(c)).length}/${ss.length}</b></td>`).join('')}</tr>`;
+ const hasMA=ss.some(s=>MA.some(m=>tx(s[m[0]]))||s.phases.some(p=>p.etay)),sym=['','○','●'],
+  matMA=ss.map(s=>`<tr><td><b>S${esc(s.numero)}</b> ${esc(s.nom)}</td>${maCov(s).map(v=>`<td style="text-align:center">${sym[v]}</td>`).join('')}</tr>`).join('')
+   +`<tr><td><b>Total</b></td>${MA.map((m,i)=>`<td style="text-align:center"><b>${ss.filter(s=>maCov(s)[i]).length}/${ss.length}</b></td>`).join('')}</tr>`,
+  pm={};let pT=0;ss.forEach(s=>s.phases.forEach(p=>{if(POSTL[p.etay]){const d=+p.duree||0;pm[p.etay]=(pm[p.etay]||0)+d;pT+=d}}));
+ const posTab=pT?`<h3>Postures d’étayage de l’enseignant (durée des phases renseignées)</h3><table><tr><th>Posture</th><th>Durée</th><th>Part</th></tr>${POST.map(x=>`<tr><td>${x[1]}</td><td style="text-align:center">${pm[x[0]]||0} min</td><td style="text-align:center">${Math.round(100*(pm[x[0]]||0)/pT)} %</td></tr>`).join('')}</table>`:'';
  return `<table class="pg"><thead><tr><td><div class="runh">Organisation de séquence — Mathématiques${niv?' '+esc(niv):''}</div></td></tr></thead>
  <tfoot><tr><td><div class="runf">${esc(q.nom)} — Organisation pédagogique de la séquence</div></td></tr></tfoot><tbody><tr><td>
  <h1 class="up">Organisation pédagogique de la séquence</h1><p class="sub">${esc(q.nom)}${niv?' — Classe de '+esc(niv):''}${q.classe?' ('+esc(q.classe)+')':''}</p>
@@ -847,6 +866,7 @@ function seqHTML(q){const ss=db.seances.filter(x=>x.seq===q.id).sort((a,b)=>a.nu
  ${H('Tableau de synthèse de la séquence')}<table><colgroup><col style="width:13%"><col style="width:22%"><col style="width:20%"><col style="width:25%"><col style="width:20%"></colgroup><tr><th>Séance</th><th>Objectif principal</th><th>Introduction</th><th>Moment de cours</th><th>Entraînement &amp; tâche</th></tr>${syn}</table>
  ${H('Déroulé détaillé séance par séance')}${det}
  ${H('Compétences travaillées sur la séquence')}<table><tr><th>Séance</th>${COMP.map(c=>`<th style="font-size:8pt">${c}</th>`).join('')}</tr>${mat}</table>
+ ${hasMA?H('Multi-agenda de préoccupations (D. Bucheton)')+`<table><tr><th>Séance</th>${MA.map(m=>`<th style="font-size:8pt">${m[1]}</th>`).join('')}</tr>${matMA}</table><p><small>● renseigné dans la séance · ○ déduit d’autres champs (objectifs et trace écrite, modalités, difficultés ou aides, postures) · vide : piste à regarder.</small></p>${posTab}`:''}
  ${tx(q.reco)?H('Recommandations pédagogiques et différenciation')+fmt(q.reco):''}
  </td></tr></tbody></table>`}
 function ficheHTML(s,q){const A=!db.short;
@@ -855,7 +875,7 @@ function ficheHTML(s,q){const A=!db.short;
  const figs=z=>(s.imgs||[]).map(m=>typeof m==='string'?{u:m,w:100,a:'c'}:m).filter(m=>(m.z||'c')===z).map(fig).join(''),clr='<div style="clear:both"></div>';
  let n=0;const H=(t,pb)=>`<h2${pb?PB:''}>${++n}. ${t}</h2>`,kv=(k,v)=>tx(v)?`<tr><td class="k">${k}</td><td>${v}</td></tr>`:'';
  const T=s.phases.reduce((a,p)=>a+(+p.duree||0),0),comps=s.comp.length?`<p><b>${COMP.filter(c=>s.comp.includes(c)).join(', ')}</b></p>`:'';
- const rows=s.phases.map((p,i)=>`<tr${((p.contenu||'').length+(p.nom||'').length>600)?' class="lg"':''}><td>Phase ${i+1}<br>(${esc(p.duree)} min)</td><td><b>${esc(p.nom)}</b>${tx(p.support)?`<ul><li>Support : ${esc(p.support)}</li></ul>`:''}</td><td>${fmt(p.contenu)}</td><td>${esc(p.modalites||'')}</td></tr>`).join('')
+ const rows=s.phases.map((p,i)=>`<tr${((p.contenu||'').length+(p.nom||'').length>600)?' class="lg"':''}><td>Phase ${i+1}<br>(${esc(p.duree)} min)</td><td><b>${esc(p.nom)}</b>${tx(p.support)?`<ul><li>Support : ${esc(p.support)}</li></ul>`:''}</td><td>${fmt(p.contenu)}</td><td>${esc(p.modalites||'')}${A&&POSTL[p.etay]?(tx(p.modalites)?'<br>':'')+'<small><i>Posture : '+POSTL[p.etay]+'</i></small>':''}</td></tr>`).join('')
   +(tx(s.travail)?`<tr><td class="k">Travail personnel</td><td colspan="3">${fmt(s.travail)}</td></tr>`:'')+(tx(s.objFin)?`<tr><td class="k">Objectifs de fin de séance</td><td colspan="3">${fmt(s.objFin)}</td></tr>`:'');
  const PB=' class="pb" style="break-before:page;page-break-before:always"',blk=(t,c,pb)=>`<h3${pb?PB:''}>${t}</h3><div class="box">${c}${clr}</div>`;
  const focus=(tx(s.activite)||figs('a'))?blk(esc(s.activiteTitre||'Focus sur l’activité'),figs('a')+fmt(s.activite),s.sautActivite):'',
@@ -868,6 +888,7 @@ function ficheHTML(s,q){const A=!db.short;
  if(comps||tx(s.compTexte))AN.push(['Liens avec les compétences mathématiques',comps+fmt(s.compTexte)]);
  if(tx(s.choixTravail))AN.push(['Choix didactique concernant le travail personnel',fmt(s.choixTravail)]);
  if(tx(s.evalBilan))AN.push(['Évaluation et bilan de la séance',fmt(s.evalBilan)]);
+ {const ml=MA.filter(m=>tx(s[m[0]]));if(ml.length)AN.push(['Multi-agenda de préoccupations (D. Bucheton)','<ul>'+ml.map(m=>`<li><b>${m[1]} :</b> ${one(s[m[0]])}</li>`).join('')+'</ul>'])}
  const an=AN.map((x,i)=>`<h4>${String.fromCharCode(65+i)}. ${x[0]} :</h4>${x[1]}`).join('');
  const hasBO=tx(q.bo+q.capacites+q.boRef);
  return `<table class="pg"><thead><tr><td><div class="runh">Fiche de déroulement de séance — Mathématiques${niv?' '+esc(niv):''}</div></td></tr></thead>
@@ -1301,7 +1322,7 @@ function mvGo(x){document.body.dataset.mv=x;document.querySelectorAll('#bnav [da
 $('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)mvGo(b.dataset.mv)});
 
 /* ---------- recherche globale + palette de commandes (Ctrl+K) ---------- */
-const SF=[['nom','Titre'],['objectifs','Objectifs'],['prereq','Pré-requis'],['tice','Pré-requis TICE'],['travail','Travail personnel'],['objFin','Objectifs de fin de séance'],['activiteTitre','Titre de l’activité'],['activite','Activité'],['trace','Trace écrite'],['choixProbleme','Choix pédagogiques'],['difficultes','Difficultés'],['supp','Problème supplémentaire'],['aides','Aides et différenciation'],['compTexte','Compétences'],['choixTravail','Travail personnel (choix)'],['evalBilan','Évaluation et bilan'],['introS','Synthèse'],['coursS','Synthèse'],['entrS','Synthèse'],['rem','Remarque'],['tags','Étiquettes']];
+const SF=[['nom','Titre'],['objectifs','Objectifs'],['prereq','Pré-requis'],['tice','Pré-requis TICE'],['travail','Travail personnel'],['objFin','Objectifs de fin de séance'],['activiteTitre','Titre de l’activité'],['activite','Activité'],['trace','Trace écrite'],['choixProbleme','Choix pédagogiques'],['difficultes','Difficultés'],['supp','Problème supplémentaire'],['aides','Aides et différenciation'],['compTexte','Compétences'],['choixTravail','Travail personnel (choix)'],['evalBilan','Évaluation et bilan'],['introS','Synthèse'],['coursS','Synthèse'],['entrS','Synthèse'],['rem','Remarque'],['maEta','Multi-agenda'],['maAtm','Multi-agenda'],['maPil','Multi-agenda'],['maSav','Multi-agenda'],['maTis','Multi-agenda'],['tags','Étiquettes']];
 const QF=[['boRef','Référence du B.O.'],['bo','Contenus du B.O.'],['capacites','Capacités attendues'],['cadre','Cadre général'],['reco','Recommandations']];
 let sidx=null,sidxV=-1,idxV=0;const NC=new Map();
 function nmap(s){s=String(s==null?'':s);let n='';const m=[];for(let i=0;i<s.length;i++){const c=s[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();for(let j=0;j<c.length;j++){n+=c[j];m.push(i)}}return{n,m}}
