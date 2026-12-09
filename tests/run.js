@@ -1324,7 +1324,9 @@ T('multi-agenda Bucheton : saisie facultative, contrôle, fiche, fiche séquence
 
 T('accueil lot 1 : affichée au démarrage, cinq espaces, accès rapides, reprise, retour, données inchangées',async()=>{const c=await ctx({home:true}),p=await c.newPage();await seed(p,legacyDb());await open(p);
  await p.waitForSelector('#home:not([hidden])');const tx=await p.locator('#home').innerText();
- for(const s of ['CreateDocMaths','Préparer mes cours','Créer mes cahiers élèves','Mes ressources','Mon suivi pédagogique','Mes documents et sauvegardes','Créer une séquence','Créer une séance','Importer un fichier JSON','Reprendre mon dernier travail','Créer un cahier élève','Retrouver mes ressources','Reprendre mon travail','Thalès','Statistiques','Paramètres','Aide'])assert.ok(tx.includes(s),'manque : '+s);
+ for(const s of ['Transformez vos préparations en documents destinés à vos élèves.','Suivez votre progression, vos compétences et votre calendrier.'])assert.ok(tx.includes(s),'description : '+s);
+ for(const s of ['CreateDocMaths','Préparer mes cours','Créer mes cahiers élèves','Mes ressources','Mon suivi pédagogique','Mes documents et sauvegardes','Créer une séquence','Reprendre mon travail','Créer un cahier élève','Importer une séquence IA','Mes séquences récentes','Thalès','Statistiques','Paramètres','Aide'])assert.ok(tx.includes(s),'manque : '+s);
+ assert.ok(!tx.includes('Créer une séance')&&!tx.includes('Importer un fichier JSON'),'pas de bouton en trop sur l’accueil');assert.strictEqual(await p.locator('#home .h-q .h-c').count(),4,'quatre accès rapides');
  await p.waitForFunction(()=>(document.getElementById('h-st')||{}).innerText&&document.getElementById('h-st').innerText.includes('Enregistré'));
  assert.ok(await p.evaluate(()=>document.getElementById('side').inert),'éditeur inerte sous l’accueil');
  const before=await p.evaluate(()=>JSON.stringify({s:db.seqs,e:db.seances}));
@@ -1345,7 +1347,7 @@ T('accueil lot 1 : affichée au démarrage, cinq espaces, accès rapides, repris
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 
 T('accueil lot 1 : séquence vierge = message d’accueil, ouverture directe possible, clavier, mode sombre, impression',async()=>{const c=await ctx({home:true}),p=await c.newPage();await open(p);await p.waitForSelector('#home:not([hidden])');
- assert.ok((await p.locator('#home').innerText()).includes('pas encore de séquence'));
+ assert.ok((await p.locator('#home').innerText()).includes('Bienvenue')&&(await p.locator('#home .h-q .h-c').count())===4);
  // le focus est dans l'accueil et tout se fait au clavier
  assert.ok(await p.evaluate(()=>document.getElementById('home').contains(document.activeElement)));
  // chaque bouton a un nom accessible
@@ -1369,6 +1371,32 @@ await p.evaluate(()=>CAH.open());await p.waitForSelector('#cahbar');const cb=awa
 await p.click('#cahbar [data-ca=home]');await p.waitForSelector('#home:not([hidden])');
 assert.ok(await p.evaluate(()=>document.getElementById('cah').hidden),'le cahier est refermé');
 await c.close()});
+T('accueil phase 1 : date de modification facultative, reprise du travail réellement modifié, cahiers récents',async()=>{const c=await ctx({home:true}),p=await c.newPage();await seed(p,legacyDb());await booted(p);
+ await p.waitForSelector('#home:not([hidden])');
+ assert.ok(!(await p.locator('#home').innerText()).includes('Modifiée le'),'anciennes données sans date : rien n’est présenté comme modifié');
+ assert.strictEqual(await p.evaluate(()=>db.seqs.concat(db.seances).filter(x=>'maj' in x).length),0,'aucune migration : pas de maj ajouté à la lecture');
+ await p.locator('#home [data-r="q1"]').click();await p.waitForSelector('#form');
+ assert.strictEqual(await p.evaluate(()=>db.seqs.concat(db.seances).filter(x=>'maj' in x).length),0,'ouvrir ne modifie pas');
+ await p.fill('[data-s="objectifs"]','Objectif modifié');
+ const m=await p.evaluate(()=>({s:S().maj,q:Q().maj}));assert.ok(m.s>1e12&&m.q===m.s,'maj posé sur la séance et sa séquence');
+ await p.locator('#mbar [data-a="home"]').click();await p.waitForSelector('#home:not([hidden])');
+ assert.ok((await p.locator('#home .h-r').first().innerText()).includes('Modifiée le'),'date affichée sur la séquence modifiée');
+ // ouvrir une autre séquence ne change pas « le dernier travail »
+ await p.locator('#home [data-r="q2"]').click();await p.waitForSelector('#form');assert.strictEqual(await p.evaluate(()=>S().seq),'q2');
+ await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-h="last"]').click();
+ assert.strictEqual(await p.evaluate(()=>S().seq),'q1','Reprendre = dernière séquence modifiée');
+ // l'ancien format (sans maj) reste exporté et rechargé tel quel
+ assert.ok(await p.evaluate(()=>JSON.parse(JSON.stringify(db)).seances.some(s=>s.maj>0)));
+ // cahiers récents : section affichée, lecture seule, ouverture du cahier choisi
+ await p.evaluate(()=>CAH.open());await p.waitForSelector('#cahbar');await cahNew(p);await p.fill('#cahE [data-ch=nom]','Chapitre test');await cahSaved(p);await p.click('#cahbar [data-a=home]'.replace('data-a','data-ca'));
+ await p.waitForSelector('#home:not([hidden]) [data-cah]');assert.ok((await p.locator('#home').innerText()).includes('Mes cahiers récents'));
+ const id=await p.locator('#home [data-cah]').first().getAttribute('data-cah');await p.locator('#home [data-cah]').first().click();await p.waitForSelector('#cahbar');
+ assert.strictEqual(await p.evaluate(()=>CAH.S.cur),id,'le cahier cliqué est ouvert');
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('accueil phase 1 : base vide = bienvenue, import de fichier existant, aucune séquence « modifiée »',async()=>{const c=await ctx({home:true}),p=await c.newPage();await p.goto(BASE+'/index.html');await booted(p);await p.waitForSelector('#home:not([hidden])');
+ const tx=await p.locator('#home').innerText();for(const s of ['Bienvenue','Une séquence regroupe','dans ce navigateur','Importer un fichier existant','Importer une séquence IA','Créer un cahier élève'])assert.ok(tx.includes(s),s);
+ assert.ok(!tx.includes('Reprendre mon travail')&&!tx.includes('Modifiée le')&&!tx.includes('Mes séquences récentes'));
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
 T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune commande perdue',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
  assert.deepStrictEqual(await p.$$eval('#mbar [data-menu]',b=>b.map(x=>x.dataset.menu)),['q','s','f'],'trois menus au lieu de quatre');
  assert.ok(/Plus/.test(await p.getAttribute('#mbar [data-menu=f]','aria-label')));
