@@ -1357,6 +1357,15 @@ T('accueil lot 1 : séquence vierge = message d’accueil, ouverture directe pos
  const p2=await c.newPage();await p2.goto(BASE+'/index.html#editeur');await p2.waitForFunction(()=>document.getElementById('boot').hidden&&typeof db!=='undefined');assert.ok(await p2.locator('#home').count()===0||await p2.locator('#home').isHidden());
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 
+T('charte commune : même marine partout, bouton Accueil dans le cahier, anneau de focus partagé',async()=>{const c=await ctx({home:true}),p=await c.newPage();await seed(p,legacyDb());await booted(p);
+const col=s=>p.evaluate(s=>getComputedStyle(document.querySelector(s)).backgroundColor,s);
+await p.waitForSelector('#home:not([hidden]) .h-bar');const home=await col('#home .h-bar');
+await p.evaluate(()=>HOME.hide());const bar=await col('#mbar');
+assert.ok(home===bar,'bandeau accueil = barre éditeur ('+home+' / '+bar+')');
+await p.evaluate(()=>CAH.open());await p.waitForSelector('#cahbar');const cb=await col('#cahbar');assert.ok(cb===bar,'barre cahier = barre éditeur');
+await p.click('#cahbar [data-ca=home]');await p.waitForSelector('#home:not([hidden])');
+assert.ok(await p.evaluate(()=>document.getElementById('cah').hidden),'le cahier est refermé');
+await c.close()});
 T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune commande perdue',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
  assert.deepStrictEqual(await p.$$eval('#mbar [data-menu]',b=>b.map(x=>x.dataset.menu)),['q','s','f'],'trois menus au lieu de quatre');
  assert.ok(/Plus/.test(await p.getAttribute('#mbar [data-menu=f]','aria-label')));
