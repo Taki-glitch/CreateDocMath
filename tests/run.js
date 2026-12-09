@@ -1549,6 +1549,39 @@ T('éditeur phase 4 : mode simple, téléphone et barre fixe',async()=>{
  assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#ctxbar button')].every(b=>b.getBoundingClientRect().height>=30)));
  await c.close();
  const c2=await ctx({mode:'defaut'}),p2=await c2.newPage();await open(p2);await p2.waitForFunction(()=>document.getElementById('noseq')&&!document.getElementById('noseq').hidden);assert.ok(await p2.locator('#ctxbar').isHidden(),'pas de barre sans séquence');assert.deepStrictEqual(await c2.errs,[]);await c2.close()});
+T('cahier phase 5 : modèles de cahier, étapes, lien préparation/cahier visible, explication des versions',async()=>{
+ const c=await ctx({mode:'avance'}),p=await c.newPage();await seed(p,legacyDb());await booted(p);await p.evaluate(()=>CAH.open());await p.waitForSelector('#cahE .ce-empty');
+ const before=await prepState(p);
+ // étapes présentées quand aucun cahier n'existe
+ assert.strictEqual(await p.locator('#cahE .ce-st li').count(),9);assert.ok((await p.locator('#cahE').innerText()).includes('Les grandes étapes'));
+ // modèle « complet » (choix par défaut)
+ await p.click('#cahE [data-ca=cmod]');await p.waitForSelector('.mdl input[name=cmodele]');
+ assert.strictEqual(await p.locator('.mdl input[name=cmodele]').count(),5);assert.strictEqual(await p.locator('.mdl input[name=cmodele]:checked').getAttribute('value'),'complet');
+ await p.locator('.mdl .pri').click();await p.waitForSelector('#cahE [data-ch=nom]');
+ let cur=await cahCur(p);assert.deepStrictEqual(cur.chapitres[0].blocs.map(b=>b.type),['attendus','decouverte','trace','exercices','tache','eval']);assert.strictEqual(cur.chapitres.length,1);
+ // les autres modèles, depuis la barre
+ for(const [k,types] of [['cours',['attendus','trace']],['activites',['decouverte','tache']],['exercices',['exercices','revision']],['vide',[]]]){
+  await p.click('#cahbar [data-ca=cmod]');await p.waitForSelector('.mdl input[name=cmodele]');await p.locator('.mdl input[value='+k+']').check();await p.locator('.mdl .pri').click();await p.waitForFunction(n=>CAH.cc().chapitres[0].blocs.length===n,types.length);
+  assert.deepStrictEqual((await cahCur(p)).chapitres[0].blocs.map(b=>b.type),types,'modèle '+k)}
+ assert.strictEqual(await p.evaluate(()=>CAH.S.list.length),5,'chaque modèle crée un cahier, rien d’écrasé');
+ // annuler ne crée rien ; « + Cahier » reste un cahier vide
+ await p.click('#cahbar [data-ca=cmod]');await p.waitForSelector('.mdl');await p.locator('.mdl button',{hasText:'Annuler'}).click();assert.strictEqual(await p.evaluate(()=>CAH.S.list.length),5);
+ await cahNew(p);assert.strictEqual((await cahCur(p)).chapitres[0].blocs.length,0,'« + Cahier » inchangé');
+ // lien préparation / cahier : séquence associée et origine des blocs rendues visibles
+ await p.evaluate(()=>{const c=CAH.cc(),h=c.chapitres[0];h.seqIds=['q1'];h.blocs.push({id:'bx1',type:'trace',titre:'',couleur:'',v:{texte:'x'},corr:{texte:'',defaut:'masque',en_ligne:false,pdf:false,word:false},comp:[],items:[],imgs:[],saut:false,src:{t:'sequence',q:'q1',s:'',f:'trace',bi:'',h:'',at:'',n:'S1 – Thalès'}});CAH.S.ver++});
+ await p.click('#cahbar [data-ca=cmod]');await p.locator('.mdl .pri').click();await p.waitForFunction(()=>CAH.S.list.length===7);
+ await p.evaluate(()=>CAH.sel(CAH.S.list[5].id));await p.waitForSelector('#cahE [data-ch=nom]');
+ assert.ok((await p.locator('#cahL').innerText()).includes('🔗 Thalès'),'séquence associée visible dans la liste des chapitres');
+ assert.ok((await p.locator('#cahE').innerText()).includes('importé de « S1 – Thalès »'),'origine du bloc visible');
+ assert.ok((await p.locator('#cahE .ce-nb').innerText()).includes('indépendants'));
+ // versions et corrigés expliqués
+ await p.click('#cahP [data-ca=vhelp]');await p.waitForSelector('.mdl');const tx=await p.locator('.mdl').innerText();for(const s of ['Enseignant (tous les corrigés)','Élève avec corrigés','Élève sans corrigés','jamais mélangés'])assert.ok(tx.includes(s),s);await p.locator('.mdl .pri').click();
+ await p.selectOption('#cahP [data-ca=mode]','eleve_sans');assert.ok((await p.locator('#cahP .cp-mh').innerText()).includes('Aucun corrigé'));
+ await p.selectOption('#cahP [data-ca=mode]','eleve_avec');assert.ok((await p.locator('#cahP .cp-mh').innerText()).includes('autorisés'));
+ // persistance et préparations intactes
+ await cahSaved(p);const d=await cahDump(p);assert.strictEqual(d.cahiers.length,7);
+ assert.strictEqual(await prepState(p),before,'les préparations ne sont pas modifiées par le cahier');
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
 T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune commande perdue',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
  assert.deepStrictEqual(await p.$$eval('#mbar [data-menu]',b=>b.map(x=>x.dataset.menu)),['q','s','f'],'trois menus au lieu de quatre');
  assert.ok(/Plus/.test(await p.getAttribute('#mbar [data-menu=f]','aria-label')));
