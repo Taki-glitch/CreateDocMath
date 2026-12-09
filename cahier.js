@@ -362,6 +362,9 @@ function onClick(e){const b=e.target.closest('[data-ca]');if(!b||b.disabled)retu
   case'lkrm':{const h=ch();if(h){h.seqIds=h.seqIds.filter(x=>x!==id);touch({now:1});render()}break}
   case'cfcmp':case'cfrel':case'cfcopy':case'cfkeep':cfAct(a);break;
   case'colreset':{const c=cc();if(c){c.couleurs={...COL};touch({now:1});render()}break}}}
+/* lecture seule pour l'accueil : ne normalise, ne migre et n'écrit rien */
+async function peek(){try{const d=await idbo(),t=d.transaction(['cahiers']),o=t.objectStore('cahiers'),[k,v]=await Promise.all([rq(o.getAllKeys()),rq(o.getAll())]);
+ return v.map((x,i)=>isO(x)?{id:k[i],nom:String(x.nom||'Cahier'),maj:String(x.modifLe||x.creeLe||''),n:Array.isArray(x.chapitres)?x.chapitres.length:0}:null).filter(Boolean).sort((a,b)=>b.maj.localeCompare(a.maj)).slice(0,3)}catch(e){return[]}}
 async function open(){build();S.opener=document.activeElement;
  try{if(!S.loaded)await load()}catch(e){S.err=e;await info('Cahier indisponible','<p>Impossible d’ouvrir la base des cahiers : '+esc(errMsg(e))+'.</p><p>Vos préparations ne sont pas concernées.</p>');return}
  S.open=true;const el=$c('cah');el.hidden=false;document.body.classList.add('cah-open');document.querySelectorAll('body>*:not(#cah):not(.mdl):not(script):not(style):not(#toast)').forEach(x=>{if(!x.inert){x.inert=true;x.dataset.cahi='1'}});
@@ -378,5 +381,5 @@ addEventListener('beforeprint',()=>{if(!S.open)return;const c=cc();if(c)document
 addEventListener('beforeunload',()=>{if(S.db&&(S.dirty.size||S.del.size))flush()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a="cahier"]');if(b){e.preventDefault();open()}});
-window.CAH={S,diffCah,backup,rich,addImgFile,imgList,loadL:()=>lz(),api:{mkBloc,mkEx,mkChap,touch,render,cc,ch,LIM,T,COL,CALLR:()=>CALL,rich,hsnap},open,close,flush,cc,ch,normCah,parseImp,reid,T,SCH,FMT,load:()=>load(),render};
+window.CAH={peek,sel:selCah,S,diffCah,backup,rich,addImgFile,imgList,loadL:()=>lz(),api:{mkBloc,mkEx,mkChap,touch,render,cc,ch,LIM,T,COL,CALLR:()=>CALL,rich,hsnap},open,close,flush,cc,ch,normCah,parseImp,reid,T,SCH,FMT,load:()=>load(),render};
 })();

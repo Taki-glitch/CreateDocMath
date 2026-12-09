@@ -211,6 +211,7 @@ button,[role=button],[data-a],[data-menu],.cch,.cd,.ckit,.chv,#side a,.sq[data-q
 .h-c.pri{background:var(--acc);border-color:var(--acc);color:#fff}.h-c.pri .hd{color:#e3f2f6}
 .h-c .hi{font-size:22px}.h-c .ht{font-weight:600;font-size:16px}.h-c .hd{font-size:14px;color:#4a5967}
 .h-c.sp .hi{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--nv);color:#fff;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.h-welcome{background:#fff;border:1px solid var(--line);border-left:6px solid var(--bar);border-radius:12px;padding:16px 20px;margin:16px 0;font-size:16px;line-height:1.5}.h-welcome h2{margin:0 0 8px}.h-welcome p{margin:6px 0}
 .h-rec{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .h-r{display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;font-size:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}.h-r:hover{border-color:var(--acc)}.h-r b{font-size:16px}.h-r small{color:#4a5967}
 .h-r .bar{display:block;height:6px;border-radius:3px;background:#dbe3ea;margin:4px 0;overflow:hidden}.h-r .bar i{display:block;height:100%;background:var(--acc)}
@@ -770,7 +771,7 @@ async function purgeLegacy(){const mg=sv.mig;
  const c=await modal('Supprimer l’ancien stockage ?','<p>La clé « cdm3 » du navigateur sera effacée. Vos fiches restent dans IndexedDB et la copie interne « avant migration » est conservée. <b>Cette suppression est irréversible.</b></p><p>Tapez <b>SUPPRIMER</b> pour confirmer :</p><input aria-label="Confirmation" autocomplete="off">',[['go','Supprimer','dng'],['cancel','Annuler','pri']],{esc:'cancel'});
  if(c==='go'&&modal.val.trim()==='SUPPRIMER'){try{localStorage.removeItem(LEGACY_KEY)}catch(e){}try{await kvSet('legacyPurged',Date.now())}catch(e){}sv.legacyNewer=false;stLine();toast('Ancien stockage supprimé')}else if(c==='go')toast('Confirmation incorrecte : rien n’a été supprimé')}
 async function legacyImport(){const raw=lsRaw();if(raw===null)return;try{const d=JSON.parse(raw),v=validateDb(d);if(v.E.length)throw new Error(v.E[0]);normalizeDb(d);if(await importFlow(d,{name:'ancien stockage (cdm3)',R:{errors:[],warnings:v.W}})){sv.mig={...sv.mig,srcHash:lhash(raw)};await kvSet('migration',sv.mig);sv.legacyNewer=false;stLine()}}catch(e){await info('Import impossible','<p>'+esc(errMsg(e))+'</p>')}}
-function changed(){idxV++;total();list();clearTimeout(t1);t1=setTimeout(preview,120);clearTimeout(t2);t2=setTimeout(save,400);clearTimeout(t3);t3=setTimeout(snap,500)}
+function changed(){idxV++;{const s=S(),q=Q();if(s){s.maj=Date.now();if(q)q.maj=s.maj}}total();list();clearTimeout(t1);t1=setTimeout(preview,120);clearTimeout(t2);t2=setTimeout(save,400);clearTimeout(t3);t3=setTimeout(snap,500)}
 
 /* ---------- formulaire ---------- */
 const fld=(sc,k,l,r,ph='')=>`<label>${l}${r?`<textarea rows="${r}" data-${sc}="${k}" placeholder="${ph}"></textarea>`:`<input data-${sc}="${k}" placeholder="${ph}">`}</label>`;

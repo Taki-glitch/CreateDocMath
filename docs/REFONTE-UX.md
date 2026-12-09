@@ -76,3 +76,13 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - Éditeur : barre, menu latéral et navigation mobile utilisent les mêmes variables.
 - Cahier : barre alignée sur les mêmes variables + bouton « 🏠 Accueil ».
 - `theme-color` (HTML et manifeste) = #1b365d. Mode sombre et impression inchangés. Aucune donnée touchée.
+
+## 9. Phase 1 — accueil v2 (v27)
+
+- Quatre accès rapides : Créer une séquence · Reprendre mon travail · Créer un cahier élève · Importer une séquence IA. Base vide : « Reprendre » est remplacé par « Importer un fichier existant ».
+- « Créer une séance », « Importer un fichier JSON » et « Retrouver mes ressources » ne sont plus sur l'accueil ; ils restent dans les menus et les espaces (aucune fonction supprimée).
+- Descriptions des cinq espaces reprises du cahier des charges. Message de bienvenue complet en base vide (qu'est-ce qu'une séquence, où sont les données).
+- **Champ facultatif `maj`** (horodatage en ms) sur séquences et séances, posé à chaque modification de séance (`changed()`). Aucune migration : les anciennes données n'en ont pas et sont classées après celles qui en ont ; ouvrir ou créer ne pose pas `maj`.
+- « Reprendre mon travail » ouvre la dernière séance modifiée ; « Mes séquences récentes » affiche « Modifiée le … » uniquement si `maj` existe.
+- « Mes cahiers récents » : lecture seule via `CAH.peek()` (ne normalise ni n'écrit rien) ; un clic ouvre le cahier choisi.
+- Non traité ici (phase 1bis) : la séquence créée automatiquement au premier lancement.
