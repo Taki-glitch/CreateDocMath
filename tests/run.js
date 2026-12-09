@@ -15,7 +15,9 @@ const legacyDb=()=>({seqs:[{id:'q1',nom:'Thalès',niveau:'3e',classe:'3A',boRef:
   {id:'s2',seq:'q1',numero:2,nom:'Réciproque',duree:55,objectifs:'',prereq:'',phases:[],comp:[],imgs:[],statut:''},
   {id:'s3',seq:'q2',numero:1,nom:'Moyenne',duree:55,phases:[{duree:20,nom:'Calcul',contenu:'',comment:'',mode:'c'}],comp:['Calculer'],imgs:[]},
   {id:'s4',seq:'q2',numero:2,nom:'Médiane',duree:55,phases:[],comp:[]}],cur:'s2',short:true,models:[{label:'Mon modèle',s:{nom:'M',phases:[]}}],lastExport:1700000000000});
-async function ctx(opts){const o=Object.assign({acceptDownloads:true},opts||{}),home=o.home;delete o.home;const c=await browser.newContext(o);if(!home)await c.addInitScript(()=>{try{sessionStorage.setItem('cdm_home','0')}catch(e){}});const errs=[];c.on('page',p=>{p.on('pageerror',e=>errs.push(e.message))});c.errs=errs;return c}
+async function ctx(opts){const o=Object.assign({acceptDownloads:true},opts||{}),home=o.home,mode=o.mode;delete o.home;delete o.mode;const c=await browser.newContext(o);if(!home)await c.addInitScript(()=>{try{sessionStorage.setItem('cdm_home','0')}catch(e){}});
+ /* les tests historiques s'exécutent en mode avancé (toutes les sections) ; ctx({mode:'defaut'}) laisse le choix automatique de l'application */
+ if(mode!=='defaut')await c.addInitScript(m=>{try{if(!localStorage.getItem('cdm3_mode'))localStorage.setItem('cdm3_mode',m)}catch(e){}},mode||'avance');const errs=[];c.on('page',p=>{p.on('pageerror',e=>errs.push(e.message))});c.errs=errs;return c}
 async function seed(page,db,raw){await page.goto(BASE+'/manifest.json');await page.evaluate(r=>localStorage.setItem('cdm3',r),raw!==undefined?raw:JSON.stringify(db))}
 async function open(page,hash){await page.goto(BASE+'/index.html'+(hash||''));await page.waitForFunction(()=>document.getElementById('boot').hidden&&(typeof db!=='undefined'))}
 /* Depuis la phase 1bis, une installation neuve est VIDE (aucune séquence créée d'office). Les tests qui partent d'une séance
@@ -1424,6 +1426,41 @@ T('aucune séquence : accueil, import, ouverture directe de l’éditeur et mod�
  assert.ok((await p.locator('#home').innerText()).includes('Bienvenue'));assert.strictEqual(await p.evaluate(()=>db.seqs.length),0,'l’accueil ne crée rien');
  await p.locator('#home [data-h="newq"]').click();assert.strictEqual(await p.evaluate(()=>db.seqs.length),1,'« Créer une séquence » crée une séquence');
  const p2=await c.newPage();await p2.goto(BASE+'/index.html#editeur');await p2.waitForFunction(()=>document.getElementById('boot').hidden&&typeof db!=='undefined');
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('mode simple / avancé : choix par défaut, sections masquées sans rien supprimer, bascule, persistance, accueil',async()=>{
+ // base vide → simple ; base existante → avancé
+ let c=await ctx({mode:'defaut'}),p=await c.newPage();await booted(p);
+ assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3_mode')),'simple','installation neuve : mode simple');
+ await c.close();
+ c=await ctx({mode:'defaut'});p=await c.newPage();await seed(p,legacyDb());await booted(p);
+ assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3_mode')),'avance','données existantes : mode avancé, rien ne change pour l’habitué');
+ assert.ok(await p.locator('[data-s="difficultes"]').isVisible());await c.close();
+ // simple : essentiel visible, avancé masqué mais présent dans la page
+ c=await ctx({mode:'simple'});p=await c.newPage();await seed(p,legacyDb());await booted(p);
+ for(const s of ['numero','date','duree','nom','objectifs','prereq','travail','activite','trace'])assert.ok(await p.locator('#form [data-s="'+s+'"]').first().isVisible(),'visible en simple : '+s);
+ for(const s of ['niveau','classe'])assert.ok(await p.locator('#form [data-q="'+s+'"]').isVisible(),'visible en simple : '+s);
+ assert.ok(await p.locator('#tpl').isVisible(),'déroulement visible (ajout de phase)');
+ const hid=['difficultes','supp','aides','compTexte','choixTravail','evalBilan','choixProbleme','tice','objFin','maEta','introS','rem'];
+ for(const s of hid){assert.ok(await p.locator('#form [data-s="'+s+'"]').count()===1,'champ conservé dans la page : '+s);assert.ok(await p.locator('#form [data-s="'+s+'"]').isHidden(),'masqué en simple : '+s)}
+ for(const q of ['bo','capacites','boRef','cadre','reco'])assert.ok(await p.locator('#form [data-q="'+q+'"]').isHidden(),'masqué en simple : '+q);
+ assert.ok(await p.locator('#dfd').isHidden()&&await p.locator('#mad').isHidden()&&await p.locator('#dbil').isHidden());
+ assert.ok(await p.locator('.adv-hint').isVisible());
+ const before=await p.evaluate(()=>JSON.stringify(db)),prev=await p.evaluate(()=>document.getElementById('prev').innerHTML);
+ // bascule via le menu Plus : même données, même aperçu
+ await p.locator('#mbar [data-menu="f"]').click();await p.locator('#modeb').click();
+ assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3_mode')),'avance');await p.waitForTimeout(400);assert.strictEqual(await p.evaluate(()=>document.getElementById('prev').innerHTML),prev,'aperçu identique en simple et en avancé');assert.strictEqual(await p.evaluate(()=>JSON.stringify(db)),before,'données identiques après changement de mode');assert.ok(await p.locator('#form [data-s="difficultes"]').isVisible()&&await p.locator('#dfd').isVisible()&&await p.locator('.adv-hint').isHidden());
+ await p.fill('[data-s="difficultes"]','Obstacle saisi en avancé');await p.fill('[data-q="bo"]','Contenu BO saisi');
+ await p.locator('#mbar [data-menu="f"]').click();await p.locator('#modeb').click();assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3_mode')),'simple');
+ assert.strictEqual(await p.evaluate(()=>[S().difficultes,Q().bo].join('|')),'Obstacle saisi en avancé|Contenu BO saisi','données masquées conservées');
+ // (l'aperçu est comparé plus haut : identique en simple et en avancé)
+ // persistance après rechargement
+ await saved(p);await p.reload();await booted(p);assert.ok(await p.locator('#form [data-s="difficultes"]').isHidden(),'mode simple conservé');
+ assert.strictEqual(await p.evaluate(()=>S().difficultes),'Obstacle saisi en avancé');
+ // bascule depuis l'accueil (Paramètres) et « Banque d'obstacles » depuis l'accueil → passe en avancé
+ await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="params"]').first().click();await p.locator('.hub-i',{hasText:'Mode d’utilisation'}).click();
+ assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3_mode')),'avance');
+ assert.ok(await p.locator('#home').isVisible(),'l’accueil reste ouvert après le changement de mode');await p.evaluate(()=>setMode('simple'));await p.locator('#home [data-hub="res"]').first().click();await p.locator('.hub-i',{hasText:'Banque d’obstacles'}).click();
+ await p.waitForFunction(()=>modeGet()==='avance');assert.ok(await p.locator('#dfd').isVisible());
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune commande perdue',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
  assert.deepStrictEqual(await p.$$eval('#mbar [data-menu]',b=>b.map(x=>x.dataset.menu)),['q','s','f'],'trois menus au lieu de quatre');

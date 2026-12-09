@@ -34,7 +34,8 @@ const ACT={
  search:()=>{hide();cmdk()},
  bank:()=>{hide();bankOpen()},
  models:()=>{hide();modelsOpen()},
- obst:()=>{hide();const d=$('dfd');if(d){d.open=true;try{d.scrollIntoView({block:'center'})}catch(e){}}if(smallScr())mvGo('form')},
+ mode:()=>{setMode(modeGet()==='simple'?'avance':'simple')},
+ obst:()=>{hide();if(modeGet()==='simple')setMode('avance');const d=$('dfd');if(d){d.open=true;try{d.scrollIntoView({block:'center'})}catch(e){}}if(smallScr())mvGo('form')},
  annee:()=>view('annee'),texte:()=>view('texte'),comp:()=>view('comp'),cov:()=>view('cov'),
  cal:()=>{hide();calOpen()},
  exp:()=>{exportBackup()},
@@ -48,10 +49,10 @@ const HUB={
  res:['Mes ressources',[['bank','📚','Banque d’exercices','Énoncés et corrigés à réutiliser'],['obst','💡','Banque d’obstacles','Difficultés classiques, à ajouter à une séance'],['models','★','Modèles de séances et de séquences','Partir d’une trame plutôt que d’une page vide']]],
  suivi:['Mon suivi pédagogique',[['annee','📅','Progression annuelle','Toutes les séquences de l’année'],['cal','🗓','Calendrier','Vue mois, semaine ou liste'],['texte','📓','Cahier de textes','Ce qui a été fait, séance par séance'],['comp','🎯','Suivi des compétences','Prévues, travaillées, évaluées'],['cov','📊','Couverture du B.O.','Contenus du programme traités ou non']]],
  docs:['Mes documents et sauvegardes',[['imp','📂','Importer une sauvegarde ou un fichier','.zip ou .json'],['aiimp','🤖','Importer une séquence produite par une IA','.json (NotebookLM, Gemini)'],['exp','💾','Exporter une sauvegarde (.zip)','Tout est copié dans un seul fichier'],['stor','🛟','Stockage et sauvegardes','État des données, copies de sécurité'],['fs','📁','Dossier de sauvegarde automatique','Chrome ou Edge uniquement']]],
- params:['Paramètres',[['dark','🌙','Mode sombre','Activer ou désactiver'],['stor','🛟','Stockage et sauvegardes','État des données'],['help','?','Raccourcis clavier et aide','']]]
+ params:['Paramètres',[['mode','🎚','Mode d’utilisation : Simple ou Avancé','',true],['dark','🌙','Mode sombre','Activer ou désactiver'],['stor','🛟','Stockage et sauvegardes','État des données'],['help','?','Raccourcis clavier et aide','']]]
 };
 function hub(k){const [t,items]=HUB[k];
- const html='<div class="hub-l">'+items.map(i=>'<button type="button" class="hub-i" data-k="'+i[0]+'"><span aria-hidden="true">'+i[1]+'</span><span><b>'+esc(i[2])+'</b>'+(i[3]?'<small>'+esc(i[3])+'</small>':'')+'</span></button>').join('')+'</div>';
+ const html='<div class="hub-l">'+items.map(i=>i[0]==='mode'?['mode','🎚','Mode d’utilisation : '+(modeGet()==='simple'?'Simple':'Avancé'),modeGet()==='simple'?'Cliquez pour passer en mode Avancé (toutes les sections)':'Cliquez pour passer en mode Simple (l’essentiel)']:i).map(i=>'<button type="button" class="hub-i" data-k="'+i[0]+'"><span aria-hidden="true">'+i[1]+'</span><span><b>'+esc(i[2])+'</b>'+(i[3]?'<small>'+esc(i[3])+'</small>':'')+'</span></button>').join('')+'</div>';
  modal(t,html,[['ok','Fermer']],{init:(m,close)=>m.querySelectorAll('.hub-i').forEach(b=>b.onclick=()=>close(b.dataset.k))}).then(k=>{if(k&&k!=='ok'&&ACT[k])ACT[k]()})}
 
 /* ---- rendu ---- */

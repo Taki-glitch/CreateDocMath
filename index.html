@@ -92,6 +92,11 @@ textarea{resize:vertical}
 #cx{opacity:.7}.cbt button{font-size:clamp(16px,2.4vw,26px);margin:4px;padding:10px 18px;border-radius:8px;border:0;background:#33465a;color:#fff;cursor:pointer}
 #side,#formw,#pw{scroll-behavior:smooth}
 body.noside{grid-template-columns:minmax(340px,1fr) minmax(420px,1.15fr)}body.noside #side{display:none}
+/* mode simple : les sections avancées sont seulement masquées (jamais supprimées ni vidées) */
+.adv-hint{display:none}
+body.mode-simple .adv{display:none!important}
+body.mode-simple .adv-hint{display:block;margin:14px 0;padding:10px 12px;background:#fff;border:1px dashed var(--line);border-radius:8px;font-size:14px}
+body.dark .adv-hint{background:#1a2631}
 #noseq{max-width:560px;margin:40px auto;font-size:16px;line-height:1.5}#noseq .btn{margin:4px 4px 4px 0}
 body.noseq #form,body.noseq #kb,body.noseq #pw{display:none!important}
 @media screen and (min-width:1001px){body.noseq #formw{grid-column:2/-1}}
@@ -258,7 +263,7 @@ body.dark #home .h-c:not(.pri),body.dark #home .h-r,body.dark #home .h-state,bod
   <hr><div class="mh" role="presentation">Documents et sauvegardes</div><button role="menuitem" data-a="imp">📂 Importer (sauvegarde .zip ou .json)…</button><button role="menuitem" data-a="aiimp" title="Fichier .json produit par NotebookLM / Gemini : aperçu puis création d’une nouvelle séquence">🤖 Importer une séquence depuis une IA (.json)…</button><button role="menuitem" data-a="exp">💾 Exporter une sauvegarde (.zip)</button>
   <button role="menuitem" data-a="exps" title="Une seule séance, à partager avec un collègue">📤 Partager cette séance (.json)</button><button role="menuitem" data-a="expq" title="Fichier à partager avec un collègue">📤 Partager cette séquence (.json)</button><button role="menuitem" data-a="stor" title="État du stockage, sauvegardes, import, copies de sécurité">🛟 Stockage et sauvegardes…</button>
   <div id="fsbox"><button role="menuitem" data-a="fspick" title="Chrome / Edge : copie automatique dans un dossier de votre choix">📁 Dossier de sauvegarde automatique…</button><div id="fsst" style="font-size:11px;color:#5b6b7a;padding:0 12px 4px"></div></div>
-  <hr><label><input type="checkbox" id="short">Trame seule (sans analyse didactique)</label>
+  <hr><button role="menuitem" data-a="mode" id="modeb" title="Simple : l’essentiel. Avancé : toutes les sections. Aucune donnée n’est modifiée.">🎚 Mode : Simple</button><label><input type="checkbox" id="short">Trame seule (sans analyse didactique)</label>
   <hr class="msm"><div class="mh msm" role="presentation">Vue</div><button class="msm" role="menuitem" data-a="vback">📄 Fiche de séance</button><button class="msm" role="menuitem" data-a="seq">📋 Fiche séquence</button><button class="msm" role="menuitem" data-a="all">📑 Cahier complet de la séquence</button><button class="msm" role="menuitem" data-a="eleve">🎒 Fiche élève</button>
   <hr class="msm"><button class="msm" role="menuitem" data-a="docx">📝 Exporter en Word</button><button class="msm" role="menuitem" data-a="print">🖨️ Imprimer / enregistrer en PDF</button><button class="msm" role="menuitem" data-a="hundo">↶ Annuler</button><button class="msm" role="menuitem" data-a="hredo">↷ Rétablir</button><button class="msm" role="menuitem" data-a="dark">🌙 Mode sombre</button><button class="msm" role="menuitem" data-a="help">? Raccourcis et aide</button></div></div>
  <span class="gap"></span>
@@ -790,6 +795,21 @@ function maCov(s){const tx=v=>(v||'').trim(),ph=s.phases||[],ex=k=>tx(s[k])?2:0;
   ex('maSav')||(tx(s.objectifs)&&(tx(s.trace)||tx(s.activite))?1:0),
   ex('maTis')]}
 function maChk(s){const c=maCov(s);return'<div class="ck" title="Grille de relecture de D. Bucheton : rien d’obligatoire"><b>Multi-agenda :</b> '+MA.map((m,i)=>'<span class="'+(c[i]?'mo':'mw')+'">'+(c[i]?'●':'○')+' '+m[1]+'</span>').join(' · ')+(c.includes(0)?'<br><small>○ = piste à regarder (facultatif)</small>':'')+'</div>'}
+/* ---------- mode d'utilisation : Simple / Avancé (réglage local, mêmes données, même éditeur) ---------- */
+let MODE='avance';
+const hasWork=()=>db.seqs.length>1||db.seances.length>1||db.seqs.some(q=>(q.nom||'')!=='Nouvelle séquence'||(q.bo||'').trim())||db.seances.some(s=>(s.nom||'')!=='Nouvelle séance'||['objectifs','prereq','activite','trace'].some(k=>(s[k]||'').trim()));
+function modeApply(){document.body.classList.toggle('mode-simple',MODE==='simple');const b=$('modeb');if(b)b.textContent='🎚 Mode : '+(MODE==='simple'?'Simple':'Avancé')+' (passer en '+(MODE==='simple'?'Avancé':'Simple')+')'}
+function modeInit(){let v=null;try{v=localStorage.getItem('cdm3_mode')}catch(e){}
+ if(v!=='simple'&&v!=='avance'){v=db.seqs.length&&hasWork()?'avance':'simple';try{localStorage.setItem('cdm3_mode',v)}catch(e){}}
+ MODE=v;modeApply()}
+function setMode(m){MODE=m==='simple'?'simple':'avance';try{localStorage.setItem('cdm3_mode',MODE)}catch(e){}modeApply();try{toast(MODE==='simple'?'Mode simple : sections avancées masquées (rien n’est supprimé).':'Mode avancé : toutes les sections sont affichées.')}catch(e){}}
+const modeGet=()=>MODE;
+function tagAdv(){const f=$('form'),Q_=['boRef','bo','capacites','cadre','reco'],S_=['tice','objFin','activiteTitre','difficultes','supp','aides','compTexte','choixTravail','evalBilan','choixProbleme','introS','coursS','entrS','remLabel','rem'].concat(MA.map(m=>m[0]));
+ f.querySelectorAll('[data-q],[data-s]').forEach(i=>{if(Q_.includes(i.dataset.q)||S_.includes(i.dataset.s)){const l=i.closest('label');if(l)l.classList.add('adv')}});
+ ['bop','covq','cpq','covs'].forEach(id=>{const e=$(id);if(e){e.classList.add('adv');const p=e.previousElementSibling;if(p&&p.tagName==='B')p.classList.add('adv')}});
+ f.querySelectorAll('details').forEach(d=>{const s=((d.querySelector('summary')||{}).textContent||'');if(d.id==='mad'||/^Analyse didactique|^Fiche séquence/.test(s))d.classList.add('adv')});
+ const bl=$('dbil');if(bl)bl.classList.add('adv');
+ const h=document.createElement('div');h.className='adv-hint';h.innerHTML='<b>Mode simple.</b> Les sections avancées (programme officiel, analyse didactique, compétences, différenciation, multi-agenda…) sont masquées, pas supprimées. <button class="btn" type="button" data-a="mode">Passer en mode avancé</button>';f.append(h)}
 function build(){
  $('kb').innerHTML='<span>Formules :</span>'+KB.map((k,i)=>`<button data-a="kb" data-i="${i}">${k[0]}</button>`).join('')+'<span style="margin-left:8px">Texte :</span><button data-a="md" data-m="b" title="Gras (Ctrl+B)"><b>G</b></button><button data-a="md" data-m="u" title="Souligné (Ctrl+U)"><u>S</u></button><button data-a="md" data-m="l" title="Puce">• puce</button><button data-a="md" data-m="h" title="Sous-titre">## titre</button><span style="margin-left:8px">Banque :</span><button data-a="bksel" title="Enregistrer le texte sélectionné dans la banque d’exercices">★ enregistrer</button><button data-a="bank" title="Ouvrir la banque d’exercices">📚 ouvrir</button>';
  $('form').innerHTML=`
@@ -831,7 +851,7 @@ function build(){
  <details><summary>Fiche séquence : synthèse de cette séance</summary>
   <button class="btn" type="button" data-a="autosyn" style="margin-bottom:8px">⚙ Remplir depuis les phases</button>
   ${fld('s','introS','Introduction (tableau de synthèse)',2)}${fld('s','coursS','Moment de cours (tableau de synthèse)',2)}${fld('s','entrS','Entraînement & tâche (tableau de synthèse)',2)}
-  ${fld('s','remLabel','Intitulé de la remarque',0,'Point de vigilance, Conseil d’animation, Posture de l’enseignant…')}${fld('s','rem','Remarque pédagogique (déroulé détaillé)',3)}</details>`}
+  ${fld('s','remLabel','Intitulé de la remarque',0,'Point de vigilance, Conseil d’animation, Posture de l’enseignant…')}${fld('s','rem','Remarque pédagogique (déroulé détaillé)',3)}</details>`;tagAdv()}
 
 function fill(){const s=S(),q=Q();s.imgs=(s.imgs||[]).map(x=>typeof x==='string'?{u:x,w:100,a:'c'}:x);
  document.querySelectorAll('[data-s]').forEach(e=>e.type==='checkbox'?e.checked=!!s[e.dataset.s]:e.value=s[e.dataset.s]??'');
@@ -1094,6 +1114,7 @@ async function docxBuild(root){const D=docx,NV='1B365D',AC='2B5C9E',BX='EEF2F8',
 const NEEDS_SEANCE=new Set('md shrink seq print eleve docx all up dn rm rmimg unshort saveseqmodel savemodel renum mup mdn exps expq dupq dup dels delq crop copytxt clone chrono fixdur autosyn kb annee texte cov comp compcsv vback'.split(' '));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,s=S();
  if(!s&&NEEDS_SEANCE.has(a)){try{toast('Créez d’abord une séquence.')}catch(x){}return}
+ if(a==='mode'){setMode(MODE==='simple'?'avance':'simple');return}
  if(a==='news'&&!s){addSeq();show();return}
  if(a==='kb')ins(KB[i][1]);
  else if(a==='md')mdIns(b.dataset.m);
@@ -1683,7 +1704,7 @@ function a11y(){document.querySelectorAll('input,select,textarea,button,[role=bu
  const n=e.title||e.placeholder||(e.dataset.p&&A11M[e.dataset.p])||(e.dataset.f&&A11F[e.dataset.f])||(e.dataset.k&&'Type de programme');if(n)e.setAttribute('aria-label',n)})}
 let a11T=0;new MutationObserver(()=>{if(!a11T)a11T=setTimeout(()=>{a11T=0;a11y()},80)}).observe(document.body,{childList:true,subtree:true});
 
-async function boot(){await load();build();show();boInit();dfInit();fsInit();$('boot').hidden=true;if(smallScr())mvGo('list');a11y();stAfterBoot();if(window.HOME)HOME.boot()}
+async function boot(){await load();build();modeInit();show();boInit();dfInit();fsInit();$('boot').hidden=true;if(smallScr())mvGo('list');a11y();stAfterBoot();if(window.HOME)HOME.boot()}
 boot();
 window.addEventListener('load',()=>{if(S())preview()});
 </script>
