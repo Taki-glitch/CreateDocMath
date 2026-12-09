@@ -68,7 +68,7 @@ textarea{resize:vertical}
 #prev thead{display:table-header-group}
 #prev img{max-width:100%;display:block;margin:6pt auto}
 @page{size:A4;margin:16mm;@bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt Calibri,Arial,sans-serif;color:#8a94a6}}
-@media print{body{display:block;height:auto;background:#fff}#side,#formw,#vt,#toast,#cl,#cr,#vb,.mdl,#boot,#mbar,#ctx,#bnav{display:none!important}#pw{padding:0;overflow:visible;height:auto}#prev{box-shadow:none;width:auto;max-width:none;padding:0;min-height:0;zoom:1!important}#prev.land{width:auto;padding:0}#prev,#prev *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body{display:block;height:auto;background:#fff}#side,#formw,#vt,#toast,#cl,#cr,#vb,.mdl,#boot,#mbar,#ctx,#bnav,#home{display:none!important}#pw{padding:0;overflow:visible;height:auto}#prev{box-shadow:none;width:auto;max-width:none;padding:0;min-height:0;zoom:1!important}#prev.land{width:auto;padding:0}#prev,#prev *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 .bo{background:#eef4f6;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:10px}
 #bl{max-height:240px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:4px;padding:2px 8px;margin:6px 0}
@@ -192,6 +192,30 @@ button,[role=button],[data-a],[data-menu],.cch,.cd,.ckit,.chv,#side a,.sq[data-q
  .cch .op{display:none}.calw{flex-direction:column}.caltray{width:100%}.cd{min-height:60px}.calg.wk .cd{min-height:120px}
 }
 @media(pointer:coarse){#mbar .mb,.mp button,.btn,#side a,#bnav button,.cch{min-height:40px}.mp label{min-height:40px}}
+
+/* page d'accueil (lot 1) */
+#home{position:fixed;inset:0;z-index:80;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink)}#home[hidden]{display:none}
+.h-w{max-width:1040px;margin:0 auto;padding:24px 20px 40px}
+.h-top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+#home h1{margin:0;font-size:30px;color:var(--nv)}#home h2{font-size:18px;margin:26px 0 10px;color:var(--ink)}
+.h-sub{margin:4px 0 0;font-size:16px;max-width:560px}
+.h-tools{display:flex;flex-wrap:wrap;gap:8px}
+.h-b{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}.h-b:hover{border-color:var(--acc)}
+.h-b kbd{font-size:12px;margin-left:6px;color:#5b6b7a}
+.h-state{margin-top:14px;padding:8px 12px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:14px}.h-state u{color:var(--acc)!important;font-weight:600}body.dark .h-state u{color:#8fd3e6!important}
+.h-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.h-c{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;min-height:96px}.h-c:hover{border-color:var(--acc);box-shadow:0 2px 8px #0001}
+.h-c.pri{background:var(--acc);border-color:var(--acc);color:#fff}.h-c.pri .hd{color:#e3f2f6}
+.h-c .hi{font-size:22px}.h-c .ht{font-weight:600;font-size:16px}.h-c .hd{font-size:14px;color:#4a5967}
+.h-c.sp .hi{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--nv);color:#fff;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.h-rec{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.h-r{display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;font-size:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}.h-r:hover{border-color:var(--acc)}.h-r b{font-size:16px}.h-r small{color:#4a5967}
+.h-r .bar{display:block;height:6px;border-radius:3px;background:#dbe3ea;margin:4px 0;overflow:hidden}.h-r .bar i{display:block;height:100%;background:var(--acc)}
+.h-empty,.h-foot{font-size:14px;color:#4a5967}
+#home button:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+.hub-l{display:flex;flex-direction:column;gap:8px;min-width:min(420px,80vw)}.hub-i{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;font-size:15px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;min-height:48px}.hub-i:hover{border-color:var(--acc)}.hub-i small{display:block;color:#4a5967;font-size:13px}.hub-i>span:first-child{font-size:20px;width:26px;text-align:center}
+body.dark #home .h-b,body.dark #home .h-c:not(.pri),body.dark #home .h-r,body.dark #home .h-state,body.dark .hub-i{background:#17212b;color:#e3eaf1;border-color:#2c3b4a}body.dark #home h1{color:#9fd3e0}body.dark #home .hd,body.dark #home .h-r small,body.dark #home .h-empty,body.dark #home .h-foot,body.dark .hub-i small,body.dark .h-b kbd{color:#aebccb}body.dark #home .h-r .bar{background:#2c3b4a}
+@media(max-width:600px){.h-w{padding:16px 12px 32px}#home h1{font-size:26px}.h-c{min-height:80px}}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f2a37"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <script src="bank_difficultes.js"></script>
@@ -199,6 +223,7 @@ button,[role=button],[data-a],[data-menu],.cch,.cd,.ckit,.chv,#side a,.sq[data-q
 <body>
 <div id="boot" role="status">Chargement de vos fiches…</div>
 <header id="mbar" role="toolbar" aria-label="Menu principal">
+ <button class="mb" data-a="home" title="Retour à la page d’accueil" aria-label="Accueil">🏠 Accueil</button>
  <button class="mb dsk ic" data-a="vside" title="Afficher / masquer la liste des fiches" aria-label="Afficher ou masquer la liste des fiches">☰</button>
  <div class="mm"><button class="mb" data-menu="f" aria-haspopup="true" aria-expanded="false">Fichier ▾</button><div class="mp" role="menu" hidden>
   <button role="menuitem" data-a="imp">📂 Importer (sauvegarde .zip ou .json)…</button><button role="menuitem" data-a="aiimp" title="Fichier .json produit par NotebookLM / Gemini : aperçu puis création d’une nouvelle séquence">🤖 Importer une séquence depuis une IA (.json)…</button><button role="menuitem" data-a="exp">💾 Exporter une sauvegarde (.zip)</button>
@@ -1639,10 +1664,11 @@ function a11y(){document.querySelectorAll('input,select,textarea,button,[role=bu
  const n=e.title||e.placeholder||(e.dataset.p&&A11M[e.dataset.p])||(e.dataset.f&&A11F[e.dataset.f])||(e.dataset.k&&'Type de programme');if(n)e.setAttribute('aria-label',n)})}
 let a11T=0;new MutationObserver(()=>{if(!a11T)a11T=setTimeout(()=>{a11T=0;a11y()},80)}).observe(document.body,{childList:true,subtree:true});
 
-async function boot(){await load();build();show();boInit();dfInit();fsInit();$('boot').hidden=true;if(smallScr())mvGo('list');a11y();stAfterBoot()}
+async function boot(){await load();build();show();boInit();dfInit();fsInit();$('boot').hidden=true;if(smallScr())mvGo('list');a11y();stAfterBoot();if(window.HOME)HOME.boot()}
 boot();
 window.addEventListener('load',()=>{if(S())preview()});
 </script>
 <script src="cahier.js"></script>
+<script src="accueil.js"></script>
 </body>
 </html>

@@ -112,6 +112,14 @@ Tout fonctionne dans le navigateur : les données restent sur votre appareil.
 - **Mode classe** : minuteur par phase en plein écran (tablette, VPI), affichage de la mise en œuvre, phase suivante, +1 min, signal sonore à l'échéance, écran maintenu allumé. Raccourcis : Espace (démarrer / pause), ← →, Échap.
 - **PWA** : installable et utilisable hors connexion (voir ci-dessous).
 
+## Nouveauté : 🏠 Page d'accueil (refonte UX, lot 1)
+
+À l'ouverture, une page d'accueil présente : le rôle du logiciel, six accès rapides (créer une séquence, créer une séance, importer un fichier JSON, reprendre mon dernier travail, créer un cahier élève, retrouver mes ressources), les séquences à reprendre (niveau, nombre de séances, avancement, dernière séance ouverte), les **cinq espaces** (Préparer mes cours, Cahiers élèves, Mes ressources, Mon suivi pédagogique, Mes documents et sauvegardes), l'état de sauvegarde, la recherche (Ctrl+K), les paramètres et l'aide.
+
+- Retour à l'accueil : bouton « 🏠 Accueil » de la barre de menus. Ouverture directe de l'éditeur : `index.html#editeur`.
+- Aucune donnée nouvelle, aucune migration : tout est lu dans les séquences et séances existantes. Rien n'est supprimé : les menus actuels restent intacts.
+- Code dans `accueil.js` (fichier ajouté au cache hors ligne). Plan complet et suite : `docs/REFONTE-UX.md`.
+
 ## Nouveauté : 🧭 Multi-agenda de Bucheton (relecture des séances)
 
 Grille de relecture inspirée du multi-agenda de préoccupations de Dominique Bucheton et Yves Soulé : **étayage, atmosphère, pilotage, savoirs, tissage**. Tout est facultatif, rien n'est obligatoire et aucune alerte rouge n'est ajoutée.
@@ -216,6 +224,7 @@ Grille de relecture inspirée du multi-agenda de préoccupations de Dominique Bu
 | `.github/workflows/tests.yml`, `docs/TESTS.md` | Intégration continue et guide des tests |
 | `vendor/` | KaTeX 0.16.45, JSZip 3.10.1 et docx 9.6.1 (tous MIT) embarqués, avec leurs licences |
 | `tests/` | Tests Playwright (`node tests/run.js`) |
+| `accueil.js`, `docs/REFONTE-UX.md` | Page d'accueil et plan de la refonte de l'interface |
 | `cahier.js`, `cahier-liaison.js`, `docs/CAHIER-ELEVE.md` | Module « Cahier de l'élève » (+ liaison avec séquences et banque, chargée à la demande) et son architecture |
 | `docs/IMPORT-IA.md`, `docs/exemple-sequence-ia.json`, `docs/prompt-notebooklm.txt` | Import d'une séquence produite par une IA : format, exemple, prompt NotebookLM |
 | `MIGRATION.md` | Migration depuis l'ancien stockage, sauvegarde / restauration, publication |
