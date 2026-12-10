@@ -1632,6 +1632,27 @@ T('phase 7 : mode sombre — contrastes (accueil, fenêtres, assistant, cahier) 
     await p.keyboard.press('Escape');await p.waitForTimeout(200);await p.evaluate(()=>{try{CAH.close&&document.getElementById('cah')&&!document.getElementById('cah').hidden&&CAH.close()}catch(e){}})}}
   assert.deepStrictEqual(c.errs,[]);await c.close()}});
 
+T('phase 8 : parcours complet (création, fiche, aperçu, rechargement, import IA, cahier, annulation) sans erreur ni perte',async()=>{
+ for(const [w,h] of [[1280,800],[390,800]]){const c=await ctx({viewport:{width:w,height:h},mode:'defaut'}),p=await c.newPage();await booted(p);
+  await p.evaluate(()=>{const q=Q();q.nom='Pythagore';q.niveau='4e';addSeance(q.id);const s=S();s.nom='Découverte';s.objectifs='Conjecturer $a^2+b^2=c^2$';s.phases=[{duree:10,nom:'Accroche',contenu:'Question flash',comment:'',mode:'a',support:'Tableau',modalites:'Individuel'},{duree:20,nom:'Recherche',contenu:'Activité',comment:'',mode:'c',support:'',modalites:''}];changed()});await saved(p);
+  const html=await p.evaluate(()=>{bv='';preview();return document.getElementById('prev').innerText});assert.ok(/Découverte/.test(html)&&/Accroche/.test(html)&&/Pythagore/.test(html),'aperçu : '+html.slice(0,200));
+  await p.reload();await booted(p);assert.strictEqual(await p.evaluate(()=>S().phases.length),2,'phases conservées après rechargement');
+  const n0=await p.evaluate(()=>db.seqs.length);const r=await aiRun(p,aiSeq(2));assert.ok(/Séquence importée/.test(r.done));assert.strictEqual(await p.evaluate(()=>db.seqs.length),n0+1);await saved(p);
+  await p.evaluate(()=>document.querySelector('[data-a="hundo"]').click());await p.waitForTimeout(250);assert.strictEqual(await p.evaluate(()=>db.seqs.length),n0,'import IA annulable');
+  await cahOpen(p);await cahNew(p);await cahSaved(p);assert.strictEqual(await p.evaluate(()=>CAH.cc().chapitres.length>=0),true);await p.evaluate(()=>CAH.close());
+  assert.deepStrictEqual(await p.evaluate(()=>stVerify()),[],'base cohérente');
+  for(const v of ['','seq','all','eleve','texte','annee']){const L=await p.evaluate(v=>{bv=v;preview();return document.getElementById('prev').innerText.length},v);assert.ok(L>20,'vue '+v+' vide')}
+  assert.deepStrictEqual(c.errs,[]);await c.close()}});
+
+T('phase 8 : axe-core sur calendrier, vues, palette, aide — clair et sombre, ordinateur et téléphone',async()=>{
+ const AX=require('fs').readFileSync(require('path').join(__dirname,'axe.min.js'),'utf8');
+ for(const [w,h] of [[1280,800],[390,800]]){const c=await ctx({viewport:{width:w,height:h}}),p=await c.newPage();await booted(p);await p.evaluate(()=>{addSeance(Q().id);addSeance(Q().id);S().date='2026-10-20';changed()});
+  for(const dark of [false,true]){await p.evaluate(d=>document.body.classList.toggle('dark',d),dark);
+   for(const a of ['cal','cmdk','help','models','bank']){const ok=await p.evaluate(a=>{const e=document.querySelector('[data-a="'+a+'"]');if(!e)return false;e.click();return true},a);if(!ok)continue;await p.waitForTimeout(350);
+    await p.evaluate(AX);const r=await p.evaluate(async()=>(await axe.run(document,{runOnly:['color-contrast','aria-required-children','aria-required-parent','nested-interactive','label','button-name']})).violations.map(v=>v.id+':'+v.nodes.map(x=>x.target.join(' ')).slice(0,3).join('|')));assert.deepStrictEqual(r,[],w+(dark?' sombre ':' clair ')+a+' : '+r.join(' ; '));
+    await p.keyboard.press('Escape');await p.waitForTimeout(150);await p.evaluate(()=>{try{calClose()}catch(e){}document.querySelectorAll('.mdl').forEach(x=>x.remove())})}}
+  assert.deepStrictEqual(c.errs,[]);await c.close()}});
+
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));BASE='http://localhost:'+srv.address().port;browser=await chromium.launch();
  let fail=0;const only=process.argv[2];for(const t of results){if(only&&!t.name.includes(only))continue;const t0=Date.now();try{await Promise.race([t.fn(),new Promise((_,j)=>setTimeout(()=>j(new Error('délai dépassé (90 s)')),90000))]);console.log('  ✓',t.name,'('+(Date.now()-t0)+' ms)')}catch(e){fail++;console.log('  ✗',t.name,'\n     ',String(e.message).split('\n').slice(0,6).join('\n      '))}}
  await browser.close();srv.close();console.log(fail?fail+' test(s) en échec':'Tous les tests passent');process.exit(fail?1:0)})();

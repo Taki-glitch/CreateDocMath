@@ -156,3 +156,13 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - **Limite** : l'audit couvre les écrans listés ; les autres (calendrier, mode classe, fiche élève) restent à passer en phase 8 (validation complète).
 - Tests : 1 nouveau (axe-core sur 3 largeurs × clair/sombre, cibles tactiles, débordement).
 
+## 17. Phase 8 — validation complète et guide (v35)
+
+- **Audit des écrans restants** (axe-core, WCAG 2 A/AA, clair/sombre, 1280 et 390 px) : calendrier, fiche élève, cahier complet, cahier de textes, progression, séquence, mode classe, palette Ctrl+K, aide, raccourcis, stockage, compétences, modèles, banque, import IA, volets.
+- **Corrigé** : calendrier (grille sans lignes `row`, séances en `role=button` contenant un bouton, jours hors mois en opacité → contraste), textes d'aide du calendrier et de la palette en mode sombre.
+- **Impression** : PDF A4 généré et relu (texte extrait, fond blanc même avec le mode sombre actif).
+- **Guide** : `docs/GUIDE-UTILISATEUR.md` (14 rubriques).
+- **Tests** : 2 nouveaux (parcours complet sur 2 largeurs ; axe-core sur les vues). Suite complète exécutée en Chromium.
+- **Limite honnête** : Firefox et WebKit (Safari) non testables dans l'environnement (téléchargement des navigateurs refusé). Points à contrôler à la main sur Safari/iPhone : impression PDF, saisie des champs (zoom), IndexedDB en navigation privée, installation PWA.
+- **Bilan des phases** : 0 audit · 1/1bis accueil · 2 modes · 3 assistant · 4 éditeur · 5 cahier · 6 ressources/import IA · 7 design/mobile/accessibilité · 8 validation.
+
