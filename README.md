@@ -228,6 +228,7 @@ Grille de relecture inspirée du multi-agenda de préoccupations de Dominique Bu
 | `.github/workflows/tests.yml`, `docs/TESTS.md` | Intégration continue et guide des tests |
 | `vendor/` | KaTeX 0.16.45, JSZip 3.10.1 et docx 9.6.1 (tous MIT) embarqués, avec leurs licences |
 | `tests/` | Tests Playwright (`node tests/run.js`) |
+| `docs/GUIDE-UTILISATEUR.md` | Guide d'utilisation pour l'enseignant |
 | `ressources.js` | Hub « Mes ressources » (phase 6) |
 | `accueil.js`, `docs/REFONTE-UX.md` | Page d'accueil et plan de la refonte de l'interface |
 | `cahier.js`, `cahier-liaison.js`, `docs/CAHIER-ELEVE.md` | Module « Cahier de l'élève » (+ liaison avec séquences et banque, chargée à la demande) et son architecture |
@@ -315,6 +316,12 @@ Bouton « Assistant : préparer mon premier chapitre pas à pas » sur l'accueil
 
 ## Éditeur en sept sections (phase 4, v31)
 Formulaire regroupé en sept sections repliables, aide courte facultative, barre de contexte (séquence/séance actives, état, avancement, document affiché) et actions rapides (dupliquer, modèle, exporter, fiche élève, supprimer). Voir `docs/REFONTE-UX.md` §13.
+
+## Validation finale et guide utilisateur (phase 8, v35)
+- **Guide d'utilisation** pour l'enseignant : `docs/GUIDE-UTILISATEUR.md` (démarrage, accueil, modes simple/avancé, séquences et séances, sept sections, aperçu/PDF/Word, mode classe, cahier élève, ressources, import IA, sauvegardes, hors ligne, dépannage, raccourcis).
+- **Calendrier accessible** : structure en lignes (`row`), séances en groupes sans bouton imbriqué, contrastes (jours hors mois, mode sombre).
+- **Contrôles automatiques** : parcours complet (création, aperçu, rechargement, import IA annulable, cahier) à 1280 et 390 px ; axe-core sur calendrier, palette, aide, modèles, banque en clair/sombre.
+- Navigateurs testés : Chromium (suite complète). Firefox et WebKit n'ont pas pu être installés dans l'environnement de test : à vérifier à la main (voir REFONTE-UX §17).
 
 ## Design, mobile et accessibilité (phase 7, v34)
 - **Mode sombre** : contrastes corrigés (panneau de bienvenue, titres des fenêtres, onglet de vue actif, cartes de l'accueil, assistant, onglets du cahier) ; en-tête et pied de page courants de l'aperçu un peu plus foncés (contraste ≥ 4,5:1).
