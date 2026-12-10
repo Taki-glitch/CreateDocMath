@@ -147,3 +147,12 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - Aucun champ de données ajouté ; `ressources.js` ajouté au cache hors ligne.
 - Tests : 2 nouveaux (hub, recherche, ouverture filtrée ; import en 7 étapes, aucune écriture avant validation, messages).
 
+## 16. Phase 7 — design, mobile, accessibilité (v34)
+
+- **Méthode** : audit automatisé axe-core (WCAG 2 A/AA) sur l'accueil, l'éditeur, les fenêtres (ressources, banque, assistant), le cahier, en clair et en sombre, à 1280, 390 et 320 px ; contrôle des cibles tactiles, des tailles de police des champs et du débordement.
+- **Corrigé** : contrastes du mode sombre (panneau « Bienvenue » blanc sous texte clair, titres de fenêtres bleu marine sur fond sombre, onglet de vue actif blanc sur blanc, description des cartes de l'accueil, petits textes de l'assistant, onglets du cahier sur téléphone) ; couleur de l'en-tête/pied courant de l'aperçu (#667085) ; champs de fenêtres à 16 px et 40 px de haut sur téléphone ; case « Favoris » avec zone tactile.
+- **Ajouté** : `prefers-reduced-motion`, `forced-colors`.
+- **Inchangé** : mise en page d'impression (seule la teinte grise de l'en-tête courant), données, exports.
+- **Limite** : l'audit couvre les écrans listés ; les autres (calendrier, mode classe, fiche élève) restent à passer en phase 8 (validation complète).
+- Tests : 1 nouveau (axe-core sur 3 largeurs × clair/sombre, cibles tactiles, débordement).
+

@@ -1620,6 +1620,18 @@ T('phase 6 : import IA guidé en 7 étapes, aucune écriture avant validation, e
  const r=await aiRun(p,aiSeq(1));assert.ok(/Séquence importée/.test(r.done));assert.strictEqual(await p.evaluate(()=>db.seqs.length),+n0.split(',')[0]+1);
  assert.deepStrictEqual(c.errs,[]);await c.close()});
 
+T('phase 7 : mode sombre — contrastes (accueil, fenêtres, assistant, cahier) et téléphone sans débordement ni cible trop petite',async()=>{
+ const AX=require('fs').readFileSync(require('path').join(__dirname,'axe.min.js'),'utf8');
+ for(const [w,h] of [[1280,800],[390,800],[320,700]]){const c=await ctx({viewport:{width:w,height:h}}),p=await c.newPage();await booted(p);
+  const ax=async n=>{await p.evaluate(AX);const r=await p.evaluate(async()=>(await axe.run(document,{runOnly:['color-contrast','label','button-name','aria-dialog-name','aria-valid-attr-value']})).violations.map(v=>v.id+':'+v.nodes.map(x=>x.target.join(' ')+' '+x.html.slice(0,70)+' '+((x.any[0]||{}).data?JSON.stringify([x.any[0].data.fgColor,x.any[0].data.bgColor,x.any[0].data.contrastRatio]):'')).slice(0,3).join('|')));assert.deepStrictEqual(r,[],w+' '+n+' : '+r.join(' ; '))};
+  for(const dark of [false,true]){await p.evaluate(d=>document.body.classList.toggle('dark',d),dark);const T=(dark?'sombre ':'clair ');
+   await p.evaluate(()=>{HOME.show&&HOME.show()});await p.waitForTimeout(150);await ax(T+'accueil');await p.evaluate(()=>HOME.hide());
+   await ax(T+'éditeur');
+   for(const [n,f] of [['ressources',()=>{window.ACT_RES={hide(){}};RES.open()}],['banque',()=>bankOpen()],['assistant',()=>WIZ.start()],['cahier',()=>CAH.open()]]){await p.evaluate(f);await p.waitForTimeout(350);await ax(T+n);
+    if(w<1000){const m=await p.evaluate(()=>{const e=document.querySelector('.mdb:last-of-type,.mdb');const bad=[];document.querySelectorAll('.mdb button,.mdb input:not([type=checkbox]):not([type=radio]),.mdb select,#cahbar button,#cahbar select').forEach(x=>{const r=x.getBoundingClientRect();if(r.width&&(r.height<38||r.width<36))bad.push((x.id||x.dataset.a||x.className||x.tagName)+' '+Math.round(r.width)+'x'+Math.round(r.height))});return{bad,sw:document.documentElement.scrollWidth}});assert.deepStrictEqual(m.bad,[],w+' '+n+' cibles : '+m.bad.join(', '));assert.ok(m.sw<=w,w+' '+n+' débordement '+m.sw)}
+    await p.keyboard.press('Escape');await p.waitForTimeout(200);await p.evaluate(()=>{try{CAH.close&&document.getElementById('cah')&&!document.getElementById('cah').hidden&&CAH.close()}catch(e){}})}}
+  assert.deepStrictEqual(c.errs,[]);await c.close()}});
+
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));BASE='http://localhost:'+srv.address().port;browser=await chromium.launch();
  let fail=0;const only=process.argv[2];for(const t of results){if(only&&!t.name.includes(only))continue;const t0=Date.now();try{await Promise.race([t.fn(),new Promise((_,j)=>setTimeout(()=>j(new Error('délai dépassé (90 s)')),90000))]);console.log('  ✓',t.name,'('+(Date.now()-t0)+' ms)')}catch(e){fail++;console.log('  ✗',t.name,'\n     ',String(e.message).split('\n').slice(0,6).join('\n      '))}}
  await browser.close();srv.close();console.log(fail?fail+' test(s) en échec':'Tous les tests passent');process.exit(fail?1:0)})();

@@ -316,6 +316,11 @@ Bouton « Assistant : préparer mon premier chapitre pas à pas » sur l'accueil
 ## Éditeur en sept sections (phase 4, v31)
 Formulaire regroupé en sept sections repliables, aide courte facultative, barre de contexte (séquence/séance actives, état, avancement, document affiché) et actions rapides (dupliquer, modèle, exporter, fiche élève, supprimer). Voir `docs/REFONTE-UX.md` §13.
 
+## Design, mobile et accessibilité (phase 7, v34)
+- **Mode sombre** : contrastes corrigés (panneau de bienvenue, titres des fenêtres, onglet de vue actif, cartes de l'accueil, assistant, onglets du cahier) ; en-tête et pied de page courants de l'aperçu un peu plus foncés (contraste ≥ 4,5:1).
+- **Téléphone et tablette** : champs et listes des fenêtres en 16 px (pas de zoom automatique sur iPhone), zones tactiles ≥ 40 px dans les fenêtres et la barre du cahier, aucun débordement horizontal à 320 px.
+- **Accessibilité** : `prefers-reduced-motion` (animations réduites), mode contraste forcé (bordures), vérification automatique axe-core (WCAG A/AA : contrastes, noms accessibles, dialogues) dans les tests (`tests/axe.min.js`).
+
 ## Ressources et import IA (phase 6, v33)
 - **Mes ressources** (Accueil ▸ « Mes ressources », ou menu Mes outils) : cinq catégories (Exercices, Activités, Obstacles, Modèles, Documents personnels), chacune avec sa description et « Comment l'utiliser », et une recherche commune. La banque d'exercices s'ouvre filtrée par catégorie (nouveau filtre « Catégorie »). Code : `ressources.js` (aucune donnée stockée).
 - **Import IA guidé** : l'aperçu présente sept étapes numérotées (fichier, format, séquence, séances détectées, informations manquantes, données non reconnues, validation). Rien n'est écrit avant « Importer comme nouvelle séquence » ; une séquence existante n'est jamais remplacée.

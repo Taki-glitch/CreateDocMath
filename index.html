@@ -56,8 +56,8 @@ textarea{resize:vertical}
 #prev th{background:var(--nv);color:#fff;text-align:center}
 #prev td.k{background:#eef2f8;color:var(--nv);font-weight:700;width:30%}
 #prev .box{background:#eef2f8;padding:8px 12px;margin:4pt 0 8pt;border-radius:2px}
-#prev .runh{text-align:right;font-size:8pt;color:#8a94a6;margin-bottom:12pt}
-#prev .runf{text-align:center;font-size:8pt;color:#8a94a6;margin-top:22pt;border-top:1px solid #dde3ec;padding-top:6pt}
+#prev .runh{text-align:right;font-size:8pt;color:#667085;margin-bottom:12pt}
+#prev .runf{text-align:center;font-size:8pt;color:#667085;margin-top:22pt;border-top:1px solid #dde3ec;padding-top:6pt}
 #prev h1.up{text-transform:uppercase;font-size:18pt}#prev li>p{margin:0}#prev .sb li>p:first-of-type{display:inline}#prev .sb{margin:0 0 10pt}.sq[data-qid]{cursor:pointer}.sq[data-qid]:hover{color:#4fb3c8}
 #prev table.pg{margin:0}
 #prev table.pg>thead>tr>td,#prev table.pg>tfoot>tr>td,#prev table.pg>tbody>tr>td{border:0;padding:0;background:none}
@@ -137,7 +137,12 @@ body.dark #th>div{background:#17212b!important}body.dark ::placeholder{color:#7d
 .mdb .btn{padding:8px 14px;font-size:14px}.mdb .btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.mdb .btn.dng{background:var(--warn);color:#fff;border-color:var(--warn)}
 .mdb table{border-collapse:collapse;width:100%;font-size:13px}.mdb td,.mdb th{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
 .mdb input{margin-top:6px}.mdb :focus-visible,#side :focus-visible,#vt :focus-visible{outline:2px solid #4fb3c8;outline-offset:2px}
-body.dark .mdb{background:#17212b;color:#e3eaf1}body.dark .mdb .btn:not(.pri):not(.dng){background:#243342;color:#e3eaf1}
+/* phase 7 : confort tactile et mouvement réduit */
+@media(pointer:coarse),(max-width:1000px){.mdb .btn,.mdb button{min-height:40px}.mdb input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),.mdb select,.mdb textarea,#cahbar #cahsel,#cahbar select{min-height:40px;font-size:16px!important}.mdb input[type=checkbox],.mdb input[type=radio]{width:20px;height:20px}#cahbar button{min-width:40px;min-height:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(pointer:coarse),(max-width:1000px){.mdb label.inl{display:inline-flex;align-items:center;gap:6px;min-height:40px}}
+@media(forced-colors:active){.btn,.h-c,.res-c,.hub-i{border:1px solid ButtonText}}
+body.dark .mdb{background:#17212b;color:#e3eaf1}body.dark .mdb h3,body.dark .mdb h4{color:#9cc0ea}body.dark #mbar .vt.act{background:#e3eaf1;color:#1f2a37}body.dark .h-welcome{background:#17212b;color:#e3eaf1;border-color:#2c3b4a}body.dark #home .h-c.pri .hd{color:#fff}body.dark .mdb .btn:not(.pri):not(.dng){background:#243342;color:#e3eaf1}
 .ck u{cursor:pointer}
 
 /* ---- barre de menus ---- */
