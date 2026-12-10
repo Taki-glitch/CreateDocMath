@@ -51,3 +51,10 @@ Règles : **ne rien casser, préserver les données, un lot = une pull request t
 - [x] Phase 2 : mode simple/avancé (v29). Prochaine : assistant de démarrage (phase 3).
 
 - [x] Phase 3 : assistant de démarrage (v30). Prochaine : simplification de l'éditeur (phase 4).
+
+- [x] Phase 4 : éditeur en sept sections, aide, barre de contexte (v31). Prochaine : cahier élève (phase 5).
+
+- [x] Phase 5 : cahier élève (v32). Prochaine : ressources et import IA (phase 6).
+- [x] Phase 6 : ressources et import IA guidé (v33). Prochaine : design, mobile, accessibilité (phase 7).
+- [x] Phase 7 : design, mobile, accessibilité (v34). Prochaine : validation complète et guide utilisateur (phase 8).
+- [x] Phase 8 : validation, calendrier accessible, guide utilisateur (v35). Refonte UX terminée ; reste à tester Firefox/Safari à la main.

@@ -32,6 +32,7 @@ const ACT={
  last:()=>{const L=recents(),s=S();if(!db.seqs.length)return;resume(L.length&&L[0].maj?L[0].q.id:(s?s.seq:db.seqs[0].id))},
  cahier:()=>{hide();CAH.open()},
  search:()=>{hide();cmdk()},
+ res:()=>{if(window.RES){window.ACT_RES={hide,obst:ACT.obst};RES.open()}else ACT.bank()},
  bank:()=>{hide();bankOpen()},
  models:()=>{hide();modelsOpen()},
  wiz:()=>{hide();WIZ.start({from:'home'})},
@@ -53,7 +54,8 @@ const HUB={
  docs:['Mes documents et sauvegardes',[['imp','📂','Importer une sauvegarde ou un fichier','.zip ou .json'],['aiimp','🤖','Importer une séquence produite par une IA','.json (NotebookLM, Gemini)'],['exp','💾','Exporter une sauvegarde (.zip)','Tout est copié dans un seul fichier'],['stor','🛟','Stockage et sauvegardes','État des données, copies de sécurité'],['fs','📁','Dossier de sauvegarde automatique','Chrome ou Edge uniquement']]],
  params:['Paramètres',[['mode','🎚','Mode d’utilisation : Simple ou Avancé','',true],['dark','🌙','Mode sombre','Activer ou désactiver'],['stor','🛟','Stockage et sauvegardes','État des données'],['help','?','Raccourcis clavier et aide','']]]
 };
-function hub(k){const [t,items]=HUB[k];
+function hub(k){if(k==='res'&&window.RES){window.ACT_RES={hide,obst:ACT.obst};RES.open();return}
+ const [t,items]=HUB[k];
  const html='<div class="hub-l">'+items.map(i=>i[0]==='mode'?['mode','🎚','Mode d’utilisation : '+(modeGet()==='simple'?'Simple':'Avancé'),modeGet()==='simple'?'Cliquez pour passer en mode Avancé (toutes les sections)':'Cliquez pour passer en mode Simple (l’essentiel)']:i).map(i=>'<button type="button" class="hub-i" data-k="'+i[0]+'"><span aria-hidden="true">'+i[1]+'</span><span><b>'+esc(i[2])+'</b>'+(i[3]?'<small>'+esc(i[3])+'</small>':'')+'</span></button>').join('')+'</div>';
  modal(t,html,[['ok','Fermer']],{init:(m,close)=>m.querySelectorAll('.hub-i').forEach(b=>b.onclick=()=>close(b.dataset.k))}).then(k=>{if(k&&k!=='ok'&&ACT[k])ACT[k]()})}
 

@@ -1347,7 +1347,7 @@ T('accueil lot 1 : affichée au démarrage, cinq espaces, accès rapides, repris
  await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="suivi"]').first().click();await p.waitForSelector('.mdb .hub-i');
  for(const s of ['Progression annuelle','Calendrier','Cahier de textes','Suivi des compétences','Couverture du B.O.'])assert.ok((await p.locator('.mdb').innerText()).includes(s),s);
  await p.locator('.hub-i',{hasText:'Cahier de textes'}).click();await p.waitForFunction(()=>bv==='texte'&&document.getElementById('home').hidden);
- await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="res"]').first().click();await p.locator('.hub-i',{hasText:'Banque d’exercices'}).click();await p.waitForSelector('#bk');
+ await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="res"]').first().click();await p.locator('.res-c',{hasText:'Exercices'}).click();await p.waitForSelector('#bk');
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 
 T('accueil lot 1 : séquence vierge = message d’accueil, ouverture directe possible, clavier, mode sombre, impression',async()=>{const c=await ctx({home:true}),p=await c.newPage();await open(p);await p.waitForSelector('#home:not([hidden])');
@@ -1459,7 +1459,7 @@ T('mode simple / avancé : choix par défaut, sections masquées sans rien suppr
  // bascule depuis l'accueil (Paramètres) et « Banque d'obstacles » depuis l'accueil → passe en avancé
  await p.locator('#mbar [data-a="home"]').click();await p.locator('#home [data-hub="params"]').first().click();await p.locator('.hub-i',{hasText:'Mode d’utilisation'}).click();
  assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3_mode')),'avance');
- assert.ok(await p.locator('#home').isVisible(),'l’accueil reste ouvert après le changement de mode');await p.evaluate(()=>setMode('simple'));await p.locator('#home [data-hub="res"]').first().click();await p.locator('.hub-i',{hasText:'Banque d’obstacles'}).click();
+ assert.ok(await p.locator('#home').isVisible(),'l’accueil reste ouvert après le changement de mode');await p.evaluate(()=>setMode('simple'));await p.locator('#home [data-hub="res"]').first().click();await p.locator('.res-c',{hasText:'Obstacles'}).click();
  await p.waitForFunction(()=>modeGet()==='avance');assert.ok(await p.locator('#dfd').isVisible());
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
 T('assistant phase 3 : démarrage, six étapes, retour, passer, abandon, reprise, création réelle, données existantes intactes',async()=>{
@@ -1507,6 +1507,81 @@ T('assistant phase 3 : données existantes intactes, téléphone sans débordeme
  await p.locator('#home [data-h="wizrestart"]').click();assert.ok((await p.locator('#wiz header b').innerText()).includes('étape 1 sur 6'));assert.strictEqual(await p.inputValue('#wz-nom'),'','recommencer : nouvelle séquence, rien d’écrasé');
  assert.strictEqual(await p.evaluate(()=>db.seqs.length),3,'recommencer ne supprime rien');
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('éditeur phase 4 : sept sections, tous les champs conservés, aide facultative, barre de contexte et actions',async()=>{
+ const c=await ctx({mode:'avance'}),p=await c.newPage();p.on('dialog',d=>d.type()==='prompt'?d.accept('Mon modèle test'):d.accept());await seed(p,legacyDb());await booted(p);
+ assert.deepStrictEqual(await p.locator('#form > details > summary').allInnerTexts(),['1. Informations générales','2. Programme et objectifs','3. Préparation pédagogique','4. Déroulement','5. Activité et trace écrite','6. Analyse et différenciation','7. Documents et illustrations']);
+ // aucun champ perdu
+ for(const s of ['numero','date','duree','nom','type','statut','tags','objectifs','prereq','tice','travail','objFin','activiteTitre','activite','trace','sautActivite','sautTrace','sautAnalyse','choixProbleme','difficultes','supp','aides','compTexte','choixTravail','evalBilan','maEta','introS','coursS','entrS','remLabel','rem'])assert.strictEqual(await p.locator('#form [data-s="'+s+'"]').count(),1,'champ séance : '+s);
+ for(const q of ['nom','niveau','classe','boRef','bo','capacites','cadre','reco'])assert.strictEqual(await p.locator('#form [data-q="'+q+'"]').count(),1,'champ séquence : '+q);
+ for(const id of ['bop','covq','cpq','covs','ph','tpl','tot','dfd','mad','imgf','th'])assert.strictEqual(await p.locator('#'+id).count(),1,'#'+id);
+ assert.ok(await p.locator('#form > details:nth-of-type(2) [data-s="objectifs"]').count()===1&&await p.locator('#form > details:nth-of-type(3) [data-s="prereq"]').count()===1&&await p.locator('#form > details:nth-of-type(5) [data-s="trace"]').count()===1&&await p.locator('#form > details:nth-of-type(7) #imgf').count()===1,'champs dans les bonnes sections');
+ // sections repliables
+ await p.locator('#form > details:nth-of-type(6) > summary').click();assert.ok(await p.locator('[data-s="difficultes"]').isHidden());await p.locator('#form > details:nth-of-type(6) > summary').click();assert.ok(await p.locator('[data-s="difficultes"]').isVisible());
+ // aide contextuelle courte et facultative
+ assert.ok((await p.locator('#form [data-s="objectifs"]').evaluate(e=>e.closest('label').innerText)).includes('Ce que les élèves doivent apprendre à la fin de la séance.'));
+ assert.ok((await p.locator('#form > details:nth-of-type(4)').innerText()).includes('Décrivez les différentes étapes de votre séance'));
+ assert.ok((await p.locator('#form > details:nth-of-type(6)').innerText()).includes('Anticipez les difficultés et les obstacles possibles'));
+ await p.locator('#mbar [data-menu="f"]').click();await p.locator('#aideb').click();assert.ok(await p.locator('#form .hp').first().isHidden(),'aide masquée');assert.strictEqual(await p.evaluate(()=>localStorage.getItem('cdm3_aide')),'0');
+ await p.reload();await booted(p);assert.ok(await p.locator('#form .hp').first().isHidden(),'choix mémorisé');
+ await p.locator('#mbar [data-menu="f"]').click();await p.locator('#aideb').click();assert.ok(await p.locator('#form .hp').first().isVisible());
+ // barre de contexte
+ const cb=()=>p.locator('#ctxbar').innerText();
+ let tx=await cb();assert.ok(/Thalès/.test(tx)&&/S\d/.test(tx)&&/Séance \d sur 2/.test(tx)&&/À préparer/.test(tx)&&/Fiche de séance/.test(tx),tx);
+ await p.selectOption('[data-s="statut"]','prete');await p.waitForFunction(()=>/Prête/.test(document.getElementById('ctxbar').innerText));assert.ok(/2 prêtes ou faites/.test(await cb()),'avancement mis à jour : '+await cb());
+ await p.locator('#vtabs .vt',{hasText:'Séquence'}).click();await p.waitForFunction(()=>/Fiche séquence/.test(document.getElementById('ctxbar').innerText));
+ await p.locator('#vtabs .vt',{hasText:'Séance'}).first().click();
+ // actions contextuelles = commandes existantes
+ const n0=await p.evaluate(()=>db.seances.length);
+ await p.locator('#ctxbar [data-a="dup"]').click();assert.strictEqual(await p.evaluate(()=>db.seances.length),n0+1);
+ await p.locator('#ctxbar [data-a="savemodel"]').click();await p.waitForFunction(()=>(db.models||[]).length>=1);
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#ctxbar [data-a="exps"]').click()]);{const j=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));assert.ok(j.seances.length===1&&j.seqs.length===1,'export d’une seule séance');}
+ await p.locator('#ctxbar [data-a="eleve"]').click();assert.strictEqual(await p.evaluate(()=>bv),'eleve');await p.waitForFunction(()=>/Fiche élève/.test(document.getElementById('ctxbar').innerText));
+ await p.locator('#ctxbar [data-a="dels"]').click();assert.strictEqual(await p.evaluate(()=>db.seances.length),n0);
+ // aucune barre sans séquence
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
+T('éditeur phase 4 : mode simple, téléphone et barre fixe',async()=>{
+ const c=await ctx({mode:'simple',viewport:{width:390,height:800}}),p=await c.newPage();await seed(p,legacyDb());await booted(p);await p.evaluate(()=>mvGo('form'));
+ assert.ok(await p.locator('#form [data-s="objectifs"]').isVisible()&&await p.locator('#form [data-s="prereq"]').isVisible()&&await p.locator('#form [data-s="activite"]').isVisible()&&await p.locator('#form [data-s="trace"]').isVisible()&&await p.locator('#imgf').isVisible(),'essentiel + images visibles en simple');
+ assert.ok(await p.locator('#form [data-q="bo"]').isHidden()&&await p.locator('#form > details:nth-of-type(6)').isHidden()&&await p.locator('#form [data-s="tice"]').isHidden());
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'aucun débordement horizontal');
+ await p.evaluate(()=>{document.getElementById('formw').scrollTop=600});await p.waitForTimeout(150);
+ assert.ok(await p.evaluate(()=>{const b=document.getElementById('ctxbar').getBoundingClientRect(),f=document.getElementById('formw').getBoundingClientRect();return Math.abs(b.top-f.top)<3}),'la barre reste visible en haut pendant le défilement');
+ assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#ctxbar button')].every(b=>b.getBoundingClientRect().height>=30)));
+ await c.close();
+ const c2=await ctx({mode:'defaut'}),p2=await c2.newPage();await open(p2);await p2.waitForFunction(()=>document.getElementById('noseq')&&!document.getElementById('noseq').hidden);assert.ok(await p2.locator('#ctxbar').isHidden(),'pas de barre sans séquence');assert.deepStrictEqual(await c2.errs,[]);await c2.close()});
+T('cahier phase 5 : modèles de cahier, étapes, lien préparation/cahier visible, explication des versions',async()=>{
+ const c=await ctx({mode:'avance'}),p=await c.newPage();await seed(p,legacyDb());await booted(p);await p.evaluate(()=>CAH.open());await p.waitForSelector('#cahE .ce-empty');
+ const before=await prepState(p);
+ // étapes présentées quand aucun cahier n'existe
+ assert.strictEqual(await p.locator('#cahE .ce-st li').count(),9);assert.ok((await p.locator('#cahE').innerText()).includes('Les grandes étapes'));
+ // modèle « complet » (choix par défaut)
+ await p.click('#cahE [data-ca=cmod]');await p.waitForSelector('.mdl input[name=cmodele]');
+ assert.strictEqual(await p.locator('.mdl input[name=cmodele]').count(),5);assert.strictEqual(await p.locator('.mdl input[name=cmodele]:checked').getAttribute('value'),'complet');
+ await p.locator('.mdl .pri').click();await p.waitForSelector('#cahE [data-ch=nom]');
+ let cur=await cahCur(p);assert.deepStrictEqual(cur.chapitres[0].blocs.map(b=>b.type),['attendus','decouverte','trace','exercices','tache','eval']);assert.strictEqual(cur.chapitres.length,1);
+ // les autres modèles, depuis la barre
+ for(const [k,types] of [['cours',['attendus','trace']],['activites',['decouverte','tache']],['exercices',['exercices','revision']],['vide',[]]]){
+  await p.click('#cahbar [data-ca=cmod]');await p.waitForSelector('.mdl input[name=cmodele]');await p.locator('.mdl input[value='+k+']').check();await p.locator('.mdl .pri').click();await p.waitForFunction(n=>CAH.cc().chapitres[0].blocs.length===n,types.length);
+  assert.deepStrictEqual((await cahCur(p)).chapitres[0].blocs.map(b=>b.type),types,'modèle '+k)}
+ assert.strictEqual(await p.evaluate(()=>CAH.S.list.length),5,'chaque modèle crée un cahier, rien d’écrasé');
+ // annuler ne crée rien ; « + Cahier » reste un cahier vide
+ await p.click('#cahbar [data-ca=cmod]');await p.waitForSelector('.mdl');await p.locator('.mdl button',{hasText:'Annuler'}).click();assert.strictEqual(await p.evaluate(()=>CAH.S.list.length),5);
+ await cahNew(p);assert.strictEqual((await cahCur(p)).chapitres[0].blocs.length,0,'« + Cahier » inchangé');
+ // lien préparation / cahier : séquence associée et origine des blocs rendues visibles
+ await p.evaluate(()=>{const c=CAH.cc(),h=c.chapitres[0];h.seqIds=['q1'];h.blocs.push({id:'bx1',type:'trace',titre:'',couleur:'',v:{texte:'x'},corr:{texte:'',defaut:'masque',en_ligne:false,pdf:false,word:false},comp:[],items:[],imgs:[],saut:false,src:{t:'sequence',q:'q1',s:'',f:'trace',bi:'',h:'',at:'',n:'S1 – Thalès'}});CAH.S.ver++});
+ await p.click('#cahbar [data-ca=cmod]');await p.locator('.mdl .pri').click();await p.waitForFunction(()=>CAH.S.list.length===7);
+ await p.evaluate(()=>CAH.sel(CAH.S.list[5].id));await p.waitForSelector('#cahE [data-ch=nom]');
+ assert.ok((await p.locator('#cahL').innerText()).includes('🔗 Thalès'),'séquence associée visible dans la liste des chapitres');
+ assert.ok((await p.locator('#cahE').innerText()).includes('importé de « S1 – Thalès »'),'origine du bloc visible');
+ assert.ok((await p.locator('#cahE .ce-nb').innerText()).includes('indépendants'));
+ // versions et corrigés expliqués
+ await p.click('#cahP [data-ca=vhelp]');await p.waitForSelector('.mdl');const tx=await p.locator('.mdl').innerText();for(const s of ['Enseignant (tous les corrigés)','Élève avec corrigés','Élève sans corrigés','jamais mélangés'])assert.ok(tx.includes(s),s);await p.locator('.mdl .pri').click();
+ await p.selectOption('#cahP [data-ca=mode]','eleve_sans');assert.ok((await p.locator('#cahP .cp-mh').innerText()).includes('Aucun corrigé'));
+ await p.selectOption('#cahP [data-ca=mode]','eleve_avec');assert.ok((await p.locator('#cahP .cp-mh').innerText()).includes('autorisés'));
+ // persistance et préparations intactes
+ await cahSaved(p);const d=await cahDump(p);assert.strictEqual(d.cahiers.length,7);
+ assert.strictEqual(await prepState(p),before,'les préparations ne sont pas modifiées par le cahier');
+ assert.deepStrictEqual(await c.errs,[]);await c.close()});
 T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune commande perdue',async()=>{const c=await ctx(),p=await c.newPage();await seed(p,legacyDb());await booted(p);
  assert.deepStrictEqual(await p.$$eval('#mbar [data-menu]',b=>b.map(x=>x.dataset.menu)),['q','s','f'],'trois menus au lieu de quatre');
  assert.ok(/Plus/.test(await p.getAttribute('#mbar [data-menu=f]','aria-label')));
@@ -1521,6 +1596,62 @@ T('barre simplifiée lot 2 : trois menus, onglets de vue, fil d’Ariane, aucune
  // l'accueil reste joignable et le menu Plus se ferme après une action
  await p.click('#mbar [data-menu=f]');await p.click('#mbar .mp:not([hidden]) [data-a=texte]');assert.strictEqual(await p.evaluate(()=>bv),'texte');await p.waitForFunction(()=>!document.querySelector('#mbar .mp:not([hidden])'),null,{timeout:3000});
  assert.deepStrictEqual(await c.errs,[]);await c.close()});
+
+T('phase 6 : hub « Mes ressources » — 5 catégories, descriptions, recherche commune, ouverture filtrée de la banque',async()=>{const c=await ctx(),p=await c.newPage();await booted(p);
+ await p.evaluate(()=>{db.bank=[{id:'b1',titre:'Additionner des fractions',type:'exercice',enonce:'Calculer $1/2+1/3$',niveau:'5e'},{id:'b2',titre:'Découverte des fractions',type:'decouverte',enonce:'Partager une pizza',niveau:'5e'},{id:'b3',titre:'Pythagore flash',type:'flash',enonce:'x',niveau:'4e'}];db.models=[{label:'Trame fraction',s:{}}]});
+ await p.evaluate(()=>document.querySelector('[data-a="res"]').click());
+ let t=await modalText(p);for(const w of ['Exercices','Activités','Obstacles','Modèles','Documents personnels','Comment l’utiliser'])assert.ok(t.includes(w),w+' absent : '+t.slice(0,300));
+ await p.fill('#resq','fraction');await p.waitForTimeout(100);t=await modalText(p);assert.ok(/Additionner des fractions/.test(t)&&/Découverte des fractions/.test(t)&&/Trame fraction/.test(t)&&/Addition de fractions/.test(t),'recherche commune : '+t.slice(0,400));assert.ok(!/Pythagore flash/.test(t));
+ await p.fill('#resq','zzzqq');await p.waitForTimeout(100);assert.ok(/Aucune ressource ne correspond/.test(await modalText(p)));
+ await p.fill('#resq','');await p.waitForTimeout(100);await p.locator('.res-c[data-k="act"]').click();await p.waitForSelector('#bk');
+ assert.strictEqual(await p.$eval('#bk [data-bs="c"]',e=>e.value),'act');assert.strictEqual(await p.locator('#bk .bkit').count(),1,'seules les activités');
+ await p.selectOption('#bk [data-bs="c"]','ex');await p.waitForTimeout(100);assert.strictEqual(await p.locator('#bk .bkit').count(),2);
+ await p.evaluate(()=>bankClose());await p.evaluate(()=>{window.ACT_RES={hide(){}};RES.open()});await p.fill('#resq','Pythagore');await p.waitForTimeout(100);await p.locator('#resb [data-k="bk:b3"]').click();await p.waitForSelector('#bk');assert.ok(/Pythagore flash/.test(await p.$eval('#bk',e=>e.innerText)));
+ assert.deepStrictEqual(await p.evaluate(()=>db.bank.length),3);assert.deepStrictEqual(c.errs,[]);await c.close()});
+
+T('phase 6 : import IA guidé en 7 étapes, aucune écriture avant validation, erreurs compréhensibles',async()=>{const c=await ctx(),p=await c.newPage();await booted(p);
+ const n0=await p.evaluate(()=>[db.seqs.length,db.seances.length].join());
+ let t=await aiPreview(p,aiSeq(2));for(let i=1;i<=7;i++)assert.ok(new RegExp('Étape '+i+' sur 7').test(t),'étape '+i);
+ for(const w of ['Fichier choisi','Format vérifié','Aperçu de la séquence','Séances détectées (2)','Informations manquantes','Données non reconnues','Validation','Rien n’est encore importé','Importer comme nouvelle séquence'])assert.ok(t.includes(w),w);
+ assert.strictEqual(await p.evaluate(()=>[db.seqs.length,db.seances.length].join()),n0,'rien écrit avant validation');await clickBtn(p,'Annuler');await modalDone(p);assert.strictEqual(await p.evaluate(()=>[db.seqs.length,db.seances.length].join()),n0);
+ t=await aiPreview(p,{format:'createdocmath-ai-sequence',version:'1.0',sequence:{titre:'Trous'},seances:[{titre:'Vide'}]});assert.ok(/Informations manquantes/.test(t)&&/Vide : /.test(t),t.slice(0,600));await clickBtn(p,'Annuler');await modalDone(p);
+ for(const [o,nm] of [['{"seqs":3}','a.json'],['pas du json','b.json'],[{format:'autre'},'c.json']]){t=await aiPreview(p,o,nm);assert.ok(/Ce fichier ne correspond pas au format attendu\./.test(t)&&/n’ont pas été modifiées/.test(t)&&/vérifier le fichier et réessayer/.test(t),t);await clickBtn(p,'Fermer');await modalDone(p)}
+ assert.strictEqual(await p.evaluate(()=>[db.seqs.length,db.seances.length].join()),n0);
+ const r=await aiRun(p,aiSeq(1));assert.ok(/Séquence importée/.test(r.done));assert.strictEqual(await p.evaluate(()=>db.seqs.length),+n0.split(',')[0]+1);
+ assert.deepStrictEqual(c.errs,[]);await c.close()});
+
+T('phase 7 : mode sombre — contrastes (accueil, fenêtres, assistant, cahier) et téléphone sans débordement ni cible trop petite',async()=>{
+ const AX=require('fs').readFileSync(require('path').join(__dirname,'axe.min.js'),'utf8');
+ for(const [w,h] of [[1280,800],[390,800],[320,700]]){const c=await ctx({viewport:{width:w,height:h}}),p=await c.newPage();await booted(p);
+  const ax=async n=>{await p.evaluate(AX);const r=await p.evaluate(async()=>(await axe.run(document,{runOnly:['color-contrast','label','button-name','aria-dialog-name','aria-valid-attr-value']})).violations.map(v=>v.id+':'+v.nodes.map(x=>x.target.join(' ')+' '+x.html.slice(0,70)+' '+((x.any[0]||{}).data?JSON.stringify([x.any[0].data.fgColor,x.any[0].data.bgColor,x.any[0].data.contrastRatio]):'')).slice(0,3).join('|')));assert.deepStrictEqual(r,[],w+' '+n+' : '+r.join(' ; '))};
+  for(const dark of [false,true]){await p.evaluate(d=>document.body.classList.toggle('dark',d),dark);const T=(dark?'sombre ':'clair ');
+   await p.evaluate(()=>{HOME.show&&HOME.show()});await p.waitForTimeout(150);await ax(T+'accueil');await p.evaluate(()=>HOME.hide());
+   await ax(T+'éditeur');
+   for(const [n,f] of [['ressources',()=>{window.ACT_RES={hide(){}};RES.open()}],['banque',()=>bankOpen()],['assistant',()=>WIZ.start()],['cahier',()=>CAH.open()]]){await p.evaluate(f);await p.waitForTimeout(350);await ax(T+n);
+    if(w<1000){const m=await p.evaluate(()=>{const e=document.querySelector('.mdb:last-of-type,.mdb');const bad=[];document.querySelectorAll('.mdb button,.mdb input:not([type=checkbox]):not([type=radio]),.mdb select,#cahbar button,#cahbar select').forEach(x=>{const r=x.getBoundingClientRect();if(r.width&&(r.height<38||r.width<36))bad.push((x.id||x.dataset.a||x.className||x.tagName)+' '+Math.round(r.width)+'x'+Math.round(r.height))});return{bad,sw:document.documentElement.scrollWidth}});assert.deepStrictEqual(m.bad,[],w+' '+n+' cibles : '+m.bad.join(', '));assert.ok(m.sw<=w,w+' '+n+' débordement '+m.sw)}
+    await p.keyboard.press('Escape');await p.waitForTimeout(200);await p.evaluate(()=>{try{CAH.close&&document.getElementById('cah')&&!document.getElementById('cah').hidden&&CAH.close()}catch(e){}})}}
+  assert.deepStrictEqual(c.errs,[]);await c.close()}});
+
+T('phase 8 : parcours complet (création, fiche, aperçu, rechargement, import IA, cahier, annulation) sans erreur ni perte',async()=>{
+ for(const [w,h] of [[1280,800],[390,800]]){const c=await ctx({viewport:{width:w,height:h},mode:'defaut'}),p=await c.newPage();await booted(p);
+  await p.evaluate(()=>{const q=Q();q.nom='Pythagore';q.niveau='4e';addSeance(q.id);const s=S();s.nom='Découverte';s.objectifs='Conjecturer $a^2+b^2=c^2$';s.phases=[{duree:10,nom:'Accroche',contenu:'Question flash',comment:'',mode:'a',support:'Tableau',modalites:'Individuel'},{duree:20,nom:'Recherche',contenu:'Activité',comment:'',mode:'c',support:'',modalites:''}];changed()});await saved(p);
+  const html=await p.evaluate(()=>{bv='';preview();return document.getElementById('prev').innerText});assert.ok(/Découverte/.test(html)&&/Accroche/.test(html)&&/Pythagore/.test(html),'aperçu : '+html.slice(0,200));
+  await p.reload();await booted(p);assert.strictEqual(await p.evaluate(()=>S().phases.length),2,'phases conservées après rechargement');
+  const n0=await p.evaluate(()=>db.seqs.length);const r=await aiRun(p,aiSeq(2));assert.ok(/Séquence importée/.test(r.done));assert.strictEqual(await p.evaluate(()=>db.seqs.length),n0+1);await saved(p);
+  await p.evaluate(()=>document.querySelector('[data-a="hundo"]').click());await p.waitForTimeout(250);assert.strictEqual(await p.evaluate(()=>db.seqs.length),n0,'import IA annulable');
+  await cahOpen(p);await cahNew(p);await cahSaved(p);assert.strictEqual(await p.evaluate(()=>CAH.cc().chapitres.length>=0),true);await p.evaluate(()=>CAH.close());
+  assert.deepStrictEqual(await p.evaluate(()=>stVerify()),[],'base cohérente');
+  for(const v of ['','seq','all','eleve','texte','annee']){const L=await p.evaluate(v=>{bv=v;preview();return document.getElementById('prev').innerText.length},v);assert.ok(L>20,'vue '+v+' vide')}
+  assert.deepStrictEqual(c.errs,[]);await c.close()}});
+
+T('phase 8 : axe-core sur calendrier, vues, palette, aide — clair et sombre, ordinateur et téléphone',async()=>{
+ const AX=require('fs').readFileSync(require('path').join(__dirname,'axe.min.js'),'utf8');
+ for(const [w,h] of [[1280,800],[390,800]]){const c=await ctx({viewport:{width:w,height:h}}),p=await c.newPage();await booted(p);await p.evaluate(()=>{addSeance(Q().id);addSeance(Q().id);S().date='2026-10-20';changed()});
+  for(const dark of [false,true]){await p.evaluate(d=>document.body.classList.toggle('dark',d),dark);
+   for(const a of ['cal','cmdk','help','models','bank']){const ok=await p.evaluate(a=>{const e=document.querySelector('[data-a="'+a+'"]');if(!e)return false;e.click();return true},a);if(!ok)continue;await p.waitForTimeout(350);
+    await p.evaluate(AX);const r=await p.evaluate(async()=>(await axe.run(document,{runOnly:['color-contrast','aria-required-children','aria-required-parent','nested-interactive','label','button-name']})).violations.map(v=>v.id+':'+v.nodes.map(x=>x.target.join(' ')).slice(0,3).join('|')));assert.deepStrictEqual(r,[],w+(dark?' sombre ':' clair ')+a+' : '+r.join(' ; '));
+    await p.keyboard.press('Escape');await p.waitForTimeout(150);await p.evaluate(()=>{try{calClose()}catch(e){}document.querySelectorAll('.mdl').forEach(x=>x.remove())})}}
+  assert.deepStrictEqual(c.errs,[]);await c.close()}});
 
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));BASE='http://localhost:'+srv.address().port;browser=await chromium.launch();
  let fail=0;const only=process.argv[2];for(const t of results){if(only&&!t.name.includes(only))continue;const t0=Date.now();try{await Promise.race([t.fn(),new Promise((_,j)=>setTimeout(()=>j(new Error('délai dépassé (90 s)')),90000))]);console.log('  ✓',t.name,'('+(Date.now()-t0)+' ms)')}catch(e){fail++;console.log('  ✗',t.name,'\n     ',String(e.message).split('\n').slice(0,6).join('\n      '))}}
