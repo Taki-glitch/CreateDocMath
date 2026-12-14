@@ -228,6 +228,8 @@ Grille de relecture inspirée du multi-agenda de préoccupations de Dominique Bu
 | `.github/workflows/tests.yml`, `docs/TESTS.md` | Intégration continue et guide des tests |
 | `vendor/` | KaTeX 0.16.45, JSZip 3.10.1 et docx 9.6.1 (tous MIT) embarqués, avec leurs licences |
 | `tests/` | Tests Playwright (`node tests/run.js`) |
+| `docs/GUIDE-UTILISATEUR.md` | Guide d'utilisation pour l'enseignant |
+| `ressources.js` | Hub « Mes ressources » (phase 6) |
 | `accueil.js`, `docs/REFONTE-UX.md` | Page d'accueil et plan de la refonte de l'interface |
 | `cahier.js`, `cahier-liaison.js`, `docs/CAHIER-ELEVE.md` | Module « Cahier de l'élève » (+ liaison avec séquences et banque, chargée à la demande) et son architecture |
 | `docs/IMPORT-IA.md`, `docs/exemple-sequence-ia.json`, `docs/prompt-notebooklm.txt` | Import d'une séquence produite par une IA : format, exemple, prompt NotebookLM |
@@ -311,3 +313,26 @@ Réglage « Mode d'utilisation » (menu Plus, Paramètres de l'accueil). Simple 
 
 ## Assistant de démarrage (phase 3, v30)
 Bouton « Assistant : préparer mon premier chapitre pas à pas » sur l'accueil : six étapes courtes, facultatives, reprenables. Voir `docs/REFONTE-UX.md` §12.
+
+## Éditeur en sept sections (phase 4, v31)
+Formulaire regroupé en sept sections repliables, aide courte facultative, barre de contexte (séquence/séance actives, état, avancement, document affiché) et actions rapides (dupliquer, modèle, exporter, fiche élève, supprimer). Voir `docs/REFONTE-UX.md` §13.
+
+## Validation finale et guide utilisateur (phase 8, v35)
+- **Guide d'utilisation** pour l'enseignant : `docs/GUIDE-UTILISATEUR.md` (démarrage, accueil, modes simple/avancé, séquences et séances, sept sections, aperçu/PDF/Word, mode classe, cahier élève, ressources, import IA, sauvegardes, hors ligne, dépannage, raccourcis).
+- **Calendrier accessible** : structure en lignes (`row`), séances en groupes sans bouton imbriqué, contrastes (jours hors mois, mode sombre).
+- **Contrôles automatiques** : parcours complet (création, aperçu, rechargement, import IA annulable, cahier) à 1280 et 390 px ; axe-core sur calendrier, palette, aide, modèles, banque en clair/sombre.
+- Navigateurs testés : Chromium (suite complète). Firefox et WebKit n'ont pas pu être installés dans l'environnement de test : à vérifier à la main (voir REFONTE-UX §17).
+
+## Design, mobile et accessibilité (phase 7, v34)
+- **Mode sombre** : contrastes corrigés (panneau de bienvenue, titres des fenêtres, onglet de vue actif, cartes de l'accueil, assistant, onglets du cahier) ; en-tête et pied de page courants de l'aperçu un peu plus foncés (contraste ≥ 4,5:1).
+- **Téléphone et tablette** : champs et listes des fenêtres en 16 px (pas de zoom automatique sur iPhone), zones tactiles ≥ 40 px dans les fenêtres et la barre du cahier, aucun débordement horizontal à 320 px.
+- **Accessibilité** : `prefers-reduced-motion` (animations réduites), mode contraste forcé (bordures), vérification automatique axe-core (WCAG A/AA : contrastes, noms accessibles, dialogues) dans les tests (`tests/axe.min.js`).
+
+## Ressources et import IA (phase 6, v33)
+- **Mes ressources** (Accueil ▸ « Mes ressources », ou menu Mes outils) : cinq catégories (Exercices, Activités, Obstacles, Modèles, Documents personnels), chacune avec sa description et « Comment l'utiliser », et une recherche commune. La banque d'exercices s'ouvre filtrée par catégorie (nouveau filtre « Catégorie »). Code : `ressources.js` (aucune donnée stockée).
+- **Import IA guidé** : l'aperçu présente sept étapes numérotées (fichier, format, séquence, séances détectées, informations manquantes, données non reconnues, validation). Rien n'est écrit avant « Importer comme nouvelle séquence » ; une séquence existante n'est jamais remplacée.
+- **Erreurs d'import** : message unique et compréhensible (« Ce fichier ne correspond pas au format attendu… Vos données existantes n'ont pas été modifiées. Vous pouvez vérifier le fichier et réessayer. ») pour l'import de sauvegarde, d'IA, de banque et de cahier.
+Voir `docs/REFONTE-UX.md` §15.
+
+## Cahier élève (phase 5, v32)
+Modèles de cahier (cours, activités, exercices, complet), étapes, lien préparation/cahier visible, explication des versions de corrigés. Voir `docs/REFONTE-UX.md` §14.

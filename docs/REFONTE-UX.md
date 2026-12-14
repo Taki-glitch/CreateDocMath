@@ -116,3 +116,53 @@ Boutons contextuels : n'afficher que les actions de l'élément actif (séquence
 - Reprise : l'accueil affiche « Reprendre l'assistant (étape n sur 6) » tant qu'il n'est pas terminé. Sortir vers un modèle, un import, l'aperçu, le B.O. ou le cahier conserve l'étape.
 - Limites : les étapes « modèle », « import » et « B.O. » quittent l'assistant (l'outil existant s'ouvre) ; le cahier n'est pas créé automatiquement (l'assistant indique le bouton à utiliser).
 - Tests : 2 nouveaux (parcours complet, Échap, reprise, clavier, création réelle ; données existantes intactes, téléphone sans débordement, recommencer).
+
+## 13. Phase 4 — éditeur de préparation plus lisible (v31)
+
+- **Sept sections** (mêmes champs, mêmes identifiants, mêmes données ; seul l'ordre change) : 1 Informations générales · 2 Programme et objectifs · 3 Préparation pédagogique · 4 Déroulement · 5 Activité et trace écrite · 6 Analyse et différenciation · 7 Documents et illustrations. Chaque section se replie. Le multi-agenda et la banque d'obstacles restent dans la section 6, la synthèse de la fiche séquence dans la 7 ; la saisie des images passe de l'analyse à la section 7.
+- **Mode simple** : les sections 1, 4, 5 et 7 (images) restent visibles ; dans les sections 2 et 3 seuls objectifs et prérequis restent ; la section 6 et les champs avancés sont masqués (voir §11).
+- **Aide contextuelle** : phrases courtes sous les champs complexes (objectifs, prérequis, activité, trace écrite, difficultés, aides, travail personnel, B.O.) et sous « Déroulement » et « Analyse ». Facultative : menu `⋯ Plus` → « Aide sous les champs » (réglage local `cdm3_aide`).
+- **Barre de contexte** en haut du formulaire (reste visible au défilement) : séquence › séance actives, badge d'état (À préparer / Prête / Faite en classe), « Séance 2 sur 4 · 1 prête ou faite », document affiché dans l'aperçu.
+- **Actions contextuelles** dans cette barre, qui réutilisent les commandes existantes : Dupliquer, Modèle (enregistrer comme modèle), Exporter (cette séance, .json), Fiche élève, Supprimer. Masquée quand il n'y a aucune séquence.
+- Aucun champ de données ajouté, aucune migration. L'identifiant `#cbar` du mode classe n'est pas réutilisé (la barre s'appelle `#ctxbar`).
+- Tests : 2 nouveaux (sections, champs conservés, repli, aide, barre, actions ; mode simple, téléphone, barre fixe).
+
+## 14. Phase 5 — cahier élève plus accessible (v32)
+
+- **Modèles de cahier** (« + Depuis un modèle… » dans la barre du cahier et dans l'écran vide) : Cahier vide, de cours (attendus + trace écrite), d'activités (découverte + situation-problème), d'exercices (exercices + révision), complet (les six types de blocs). Simples points de départ : un chapitre avec quelques blocs, que l'on modifie librement. « + Cahier » reste un cahier vide, comme avant.
+- **Étapes** : l'écran « aucun cahier » liste les neuf grandes étapes (créer, chapitre, importer une préparation, activités, traces écrites, exercices, tâches complexes, évaluations, exporter).
+- **Lien préparation ↔ cahier visible** : la liste des chapitres affiche la séquence associée (🔗), chaque bloc importé indique son origine (« importé de … »), et une note rappelle que cahier et préparation sont indépendants (rien n'est écrasé, réimport avec aperçu et validation, corrigés enseignants séparés). Le système d'import existant n'est pas modifié.
+- **Versions et corrigés** : bouton « Que contient chaque version ? » (Enseignant / Élève avec corrigés / Élève sans corrigés, options en ligne et PDF) et phrase d'explication qui suit la version choisie dans l'aperçu.
+- Aucune migration, aucun champ de données ajouté. Impression, PDF et export inchangés (nouveaux éléments en classe `.scr`, non imprimés).
+- Limite : le lien préparation → cahier (savoir dans quels cahiers une séquence est utilisée) n'est visible que depuis le cahier.
+- Tests : 1 nouveau (modèles, annulation, « + Cahier » inchangé, étapes, lien visible, versions, persistance, préparations intactes).
+
+## 15. Phase 6 — ressources et import IA (v33)
+
+- **Hub « Mes ressources »** (`ressources.js`) : cinq catégories — Exercices, Activités (deux filtres de la banque : `BK_CAT`), Obstacles, Modèles, Documents personnels (cahiers modèles) — avec description courte, nombre d'éléments et « Comment l'utiliser ». Recherche commune (titre, énoncé, notions, mots-clés, obstacles, modèles) ; un résultat s'ouvre dans l'outil habituel (banque sur l'élément, obstacles préfiltrés, modèles).
+- **Banque d'exercices** : nouveau filtre « Catégorie » (Exercices / Activités), sans changement du stockage ni des types existants.
+- **Import IA guidé** : l'aperçu devient un parcours en sept étapes numérotées dans une seule fenêtre (1 fichier ✓, 2 format ✓, 3 séquence, 4 séances détectées, 5 informations manquantes, 6 données non reconnues, 7 validation). Choix assumé : une seule fenêtre défilante plutôt qu'un assistant « Suivant / Retour », pour garder le bouton « Importer comme nouvelle séquence » et les tests existants ; la bannière rappelle que rien n'est importé avant la validation.
+- **Sécurité** : aucune écriture avant validation, jamais d'écrasement d'une séquence existante (doublon signalé, nouvelle séquence créée), import JSON natif et sauvegardes inchangés, aucun envoi externe.
+- **Erreurs** : `importFail()` — « Ce fichier ne correspond pas au format attendu. » + cause lisible (les erreurs techniques JavaScript sont masquées) + « Vos données existantes n'ont pas été modifiées. Vous pouvez vérifier le fichier et réessayer. »
+- Aucun champ de données ajouté ; `ressources.js` ajouté au cache hors ligne.
+- Tests : 2 nouveaux (hub, recherche, ouverture filtrée ; import en 7 étapes, aucune écriture avant validation, messages).
+
+## 16. Phase 7 — design, mobile, accessibilité (v34)
+
+- **Méthode** : audit automatisé axe-core (WCAG 2 A/AA) sur l'accueil, l'éditeur, les fenêtres (ressources, banque, assistant), le cahier, en clair et en sombre, à 1280, 390 et 320 px ; contrôle des cibles tactiles, des tailles de police des champs et du débordement.
+- **Corrigé** : contrastes du mode sombre (panneau « Bienvenue » blanc sous texte clair, titres de fenêtres bleu marine sur fond sombre, onglet de vue actif blanc sur blanc, description des cartes de l'accueil, petits textes de l'assistant, onglets du cahier sur téléphone) ; couleur de l'en-tête/pied courant de l'aperçu (#667085) ; champs de fenêtres à 16 px et 40 px de haut sur téléphone ; case « Favoris » avec zone tactile.
+- **Ajouté** : `prefers-reduced-motion`, `forced-colors`.
+- **Inchangé** : mise en page d'impression (seule la teinte grise de l'en-tête courant), données, exports.
+- **Limite** : l'audit couvre les écrans listés ; les autres (calendrier, mode classe, fiche élève) restent à passer en phase 8 (validation complète).
+- Tests : 1 nouveau (axe-core sur 3 largeurs × clair/sombre, cibles tactiles, débordement).
+
+## 17. Phase 8 — validation complète et guide (v35)
+
+- **Audit des écrans restants** (axe-core, WCAG 2 A/AA, clair/sombre, 1280 et 390 px) : calendrier, fiche élève, cahier complet, cahier de textes, progression, séquence, mode classe, palette Ctrl+K, aide, raccourcis, stockage, compétences, modèles, banque, import IA, volets.
+- **Corrigé** : calendrier (grille sans lignes `row`, séances en `role=button` contenant un bouton, jours hors mois en opacité → contraste), textes d'aide du calendrier et de la palette en mode sombre.
+- **Impression** : PDF A4 généré et relu (texte extrait, fond blanc même avec le mode sombre actif).
+- **Guide** : `docs/GUIDE-UTILISATEUR.md` (14 rubriques).
+- **Tests** : 2 nouveaux (parcours complet sur 2 largeurs ; axe-core sur les vues). Suite complète exécutée en Chromium.
+- **Limite honnête** : Firefox et WebKit (Safari) non testables dans l'environnement (téléchargement des navigateurs refusé). Points à contrôler à la main sur Safari/iPhone : impression PDF, saisie des champs (zoom), IndexedDB en navigation privée, installation PWA.
+- **Bilan des phases** : 0 audit · 1/1bis accueil · 2 modes · 3 assistant · 4 éditeur · 5 cahier · 6 ressources/import IA · 7 design/mobile/accessibilité · 8 validation.
+
